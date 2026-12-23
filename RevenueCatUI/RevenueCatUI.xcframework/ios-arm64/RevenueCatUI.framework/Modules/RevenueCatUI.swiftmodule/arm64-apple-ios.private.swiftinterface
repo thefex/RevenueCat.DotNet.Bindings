@@ -1,7 +1,7 @@
 // swift-interface-format-version: 1.0
-// swift-compiler-version: Apple Swift version 6.4 effective-5.10 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+// swift-compiler-version: Apple Swift version 6.4.4 effective-5.10 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)
 // swift-module-flags: -target arm64-apple-ios15.0 -enable-objc-interop -enable-library-evolution -language-mode 5 -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name RevenueCatUI
-// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.4
 import AVFoundation
 import AVKit
 import Combine
@@ -22,52 +22,167 @@ import _StoreKit_SwiftUI
 import _StringProcessing
 import _SwiftConcurrencyShims
 import _WebKit_SwiftUI
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+public typealias AdPresentationCompletion = @_Concurrency::MainActor (RevenueCatUI::AdPresentationResult) -> Swift::Void
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_Concurrency::MainActor public protocol AdPresenter : AnyObject {
+  @_spi(Experimental) @_Concurrency::MainActor func present(params: RevenueCatUI::AdPresentationParams, completion: @escaping RevenueCatUI::AdPresentationCompletion)
+}
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_Concurrency::MainActor public struct AdPresentationParams {
+  @_spi(Experimental) @_Concurrency::MainActor public let checkpointIdentifier: Swift::String
+  @_spi(Experimental) @_Concurrency::MainActor public let adIdentifier: Swift::String
+  @_spi(Experimental) @_Concurrency::MainActor public let mediator: RevenueCat::MediatorName
+  @_spi(Experimental) @_Concurrency::MainActor public let adFormat: RevenueCat::AdFormat
+  @_spi(Experimental) @_Concurrency::MainActor public let rewardVerificationEnabled: Swift::Bool
+  @_spi(Experimental) @_Concurrency::MainActor public var windowScene: UIKit::UIWindowScene? {
+    @_spi(Experimental) get
+  }
+  @_spi(Internal) @_Concurrency::MainActor public init(checkpointIdentifier: Swift::String, adIdentifier: Swift::String, mediator: RevenueCat::MediatorName, adFormat: RevenueCat::AdFormat, rewardVerificationEnabled: Swift::Bool, presentationContext: RevenueCat::PresentationContext?)
+}
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+public struct AdPresentationResult : Swift::Equatable, Swift::Sendable {
+  @_spi(Experimental) public static let shown: RevenueCatUI::AdPresentationResult
+  @_spi(Experimental) public static let rewardNotEarned: RevenueCatUI::AdPresentationResult
+  @_spi(Experimental) public static func failed(error: RevenueCat::PublicError) -> RevenueCatUI::AdPresentationResult
+  @_spi(Experimental) public static func == (a: RevenueCatUI::AdPresentationResult, b: RevenueCatUI::AdPresentationResult) -> Swift::Bool
+}
+@_spi(Internal) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+public struct CheckpointErrorDialog : Swift::Sendable, Swift::Equatable {
+  @_spi(Internal) public let message: Swift::String
+  @_spi(Internal) public let dismissButtonTitle: Swift::String
+  @_spi(Internal) public init(message: Swift::String, dismissButtonTitle: Swift::String)
+  @_spi(Internal) public static func == (a: RevenueCatUI::CheckpointErrorDialog, b: RevenueCatUI::CheckpointErrorDialog) -> Swift::Bool
+}
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public struct CheckpointFailureKind : Swift::Hashable, Swift::Sendable {
-  @_spi(InviteOnlyCheckpointsApi) public static let flowCouldNotBeShown: RevenueCatUI::CheckpointFailureKind
-  @_spi(InviteOnlyCheckpointsApi) public static let flowActionFailed: RevenueCatUI::CheckpointFailureKind
-  @_spi(InviteOnlyCheckpointsApi) public static let flowResultSyncFailed: RevenueCatUI::CheckpointFailureKind
-  @_spi(InviteOnlyCheckpointsApi) public static func == (a: RevenueCatUI::CheckpointFailureKind, b: RevenueCatUI::CheckpointFailureKind) -> Swift::Bool
-  @_spi(InviteOnlyCheckpointsApi) public func hash(into hasher: inout Swift::Hasher)
-  @_spi(InviteOnlyCheckpointsApi) public var hashValue: Swift::Int {
-    @_spi(InviteOnlyCheckpointsApi) get
+  @_spi(Internal) public var rawValue: Swift::String {
+    @_spi(Internal) get
+  }
+  @_spi(Experimental) public static let flowCouldNotBeShown: RevenueCatUI::CheckpointFailureKind
+  @_spi(Experimental) public static let flowActionFailed: RevenueCatUI::CheckpointFailureKind
+  @_spi(Experimental) public static let flowResultSyncFailed: RevenueCatUI::CheckpointFailureKind
+  @_spi(Experimental) public static func == (a: RevenueCatUI::CheckpointFailureKind, b: RevenueCatUI::CheckpointFailureKind) -> Swift::Bool
+  @_spi(Experimental) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Experimental) public var hashValue: Swift::Int {
+    @_spi(Experimental) get
   }
 }
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public struct CheckpointResult : Swift::Sendable {
-  @_spi(InviteOnlyCheckpointsApi) public let flow: RevenueCatUI::FlowResult?
-  @_spi(InviteOnlyCheckpointsApi) public let customer: RevenueCat::CustomerInfo
-  @_spi(InviteOnlyCheckpointsApi) public func obtainedEntitlement(_ identifier: Swift::String) -> RevenueCatUI::ObtainedEntitlement?
-  @_spi(InviteOnlyCheckpointsApi) public func didObtainEntitlement(_ identifier: Swift::String) -> Swift::Bool
-  @_spi(InviteOnlyCheckpointsApi) public func obtainedProduct(_ identifier: Swift::String) -> RevenueCatUI::ObtainedProduct?
-  @_spi(InviteOnlyCheckpointsApi) public func didObtainProduct(_ identifier: Swift::String) -> Swift::Bool
-  @_spi(InviteOnlyCheckpointsApi) public func hasEntitlement(_ identifier: Swift::String) -> Swift::Bool
+  @_spi(Experimental) public let flow: RevenueCatUI::FlowResult?
+  @_spi(Experimental) public let customer: RevenueCat::CustomerInfo
+  @_spi(Experimental) public func obtainedEntitlement(_ identifier: Swift::String) -> RevenueCatUI::ObtainedEntitlement?
+  @_spi(Experimental) public func didObtainEntitlement(_ identifier: Swift::String) -> Swift::Bool
+  @_spi(Experimental) public func obtainedProduct(_ identifier: Swift::String) -> RevenueCatUI::ObtainedProduct?
+  @_spi(Experimental) public func didObtainProduct(_ identifier: Swift::String) -> Swift::Bool
+  @_spi(Experimental) public func hasEntitlement(_ identifier: Swift::String) -> Swift::Bool
 }
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public struct FlowResult : Swift::Sendable {
-  @_spi(InviteOnlyCheckpointsApi) public let obtainedEntitlements: Swift::Set<RevenueCatUI::ObtainedEntitlement>
-  @_spi(InviteOnlyCheckpointsApi) public let obtainedProducts: Swift::Set<RevenueCatUI::ObtainedProduct>
-  @_spi(InviteOnlyCheckpointsApi) public func obtainedEntitlement(_ identifier: Swift::String) -> RevenueCatUI::ObtainedEntitlement?
-  @_spi(InviteOnlyCheckpointsApi) public func didObtainEntitlement(_ identifier: Swift::String) -> Swift::Bool
-  @_spi(InviteOnlyCheckpointsApi) public func obtainedProduct(_ identifier: Swift::String) -> RevenueCatUI::ObtainedProduct?
-  @_spi(InviteOnlyCheckpointsApi) public func didObtainProduct(_ identifier: Swift::String) -> Swift::Bool
+  @_spi(Experimental) public let obtainedEntitlements: Swift::Set<RevenueCatUI::ObtainedEntitlement>
+  @_spi(Experimental) public let obtainedProducts: Swift::Set<RevenueCatUI::ObtainedProduct>
+  @_spi(Experimental) public func obtainedEntitlement(_ identifier: Swift::String) -> RevenueCatUI::ObtainedEntitlement?
+  @_spi(Experimental) public func didObtainEntitlement(_ identifier: Swift::String) -> Swift::Bool
+  @_spi(Experimental) public func obtainedProduct(_ identifier: Swift::String) -> RevenueCatUI::ObtainedProduct?
+  @_spi(Experimental) public func didObtainProduct(_ identifier: Swift::String) -> Swift::Bool
 }
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public struct ObtainedEntitlement : Swift::Hashable, Swift::Sendable {
-  @_spi(InviteOnlyCheckpointsApi) public let entitlementInfo: RevenueCat::EntitlementInfo
-  @_spi(InviteOnlyCheckpointsApi) public static func == (lhs: RevenueCatUI::ObtainedEntitlement, rhs: RevenueCatUI::ObtainedEntitlement) -> Swift::Bool
-  @_spi(InviteOnlyCheckpointsApi) public func hash(into hasher: inout Swift::Hasher)
-  @_spi(InviteOnlyCheckpointsApi) public var hashValue: Swift::Int {
-    @_spi(InviteOnlyCheckpointsApi) get
+  @_spi(Experimental) public let entitlementInfo: RevenueCat::EntitlementInfo
+  @_spi(Experimental) public static func == (lhs: RevenueCatUI::ObtainedEntitlement, rhs: RevenueCatUI::ObtainedEntitlement) -> Swift::Bool
+  @_spi(Experimental) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Experimental) public var hashValue: Swift::Int {
+    @_spi(Experimental) get
   }
 }
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public struct ObtainedProduct : Swift::Hashable, Swift::Sendable {
-  @_spi(InviteOnlyCheckpointsApi) public let product: RevenueCat::StoreProduct
-  @_spi(InviteOnlyCheckpointsApi) public static func == (lhs: RevenueCatUI::ObtainedProduct, rhs: RevenueCatUI::ObtainedProduct) -> Swift::Bool
-  @_spi(InviteOnlyCheckpointsApi) public func hash(into hasher: inout Swift::Hasher)
-  @_spi(InviteOnlyCheckpointsApi) public var hashValue: Swift::Int {
-    @_spi(InviteOnlyCheckpointsApi) get
+  @_spi(Experimental) public let product: RevenueCat::StoreProduct
+  @_spi(Experimental) public static func == (lhs: RevenueCatUI::ObtainedProduct, rhs: RevenueCatUI::ObtainedProduct) -> Swift::Bool
+  @_spi(Experimental) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Experimental) public var hashValue: Swift::Int {
+    @_spi(Experimental) get
+  }
+}
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_Concurrency::MainActor public protocol CheckpointListener : AnyObject {
+  @_spi(Experimental) @_Concurrency::MainActor func onCheckpointHit(_ event: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointHit)
+  @_spi(Experimental) @_Concurrency::MainActor func onCheckpointResolved(_ event: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointResolved)
+  @_spi(Experimental) @_Concurrency::MainActor func onFlowEvent(_ event: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent)
+  @_spi(Experimental) @_Concurrency::MainActor func onCheckpointCompleted(_ event: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointCompleted)
+  @_spi(Experimental) @_Concurrency::MainActor func onCheckpointError(_ event: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointError)
+}
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+extension RevenueCatUI::CheckpointListener {
+  @_spi(Experimental) @_Concurrency::MainActor public func onCheckpointHit(_ event: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointHit)
+  @_spi(Experimental) @_Concurrency::MainActor public func onCheckpointResolved(_ event: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointResolved)
+  @_spi(Experimental) @_Concurrency::MainActor public func onFlowEvent(_ event: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent)
+  @_spi(Experimental) @_Concurrency::MainActor public func onCheckpointCompleted(_ event: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointCompleted)
+  @_spi(Experimental) @_Concurrency::MainActor public func onCheckpointError(_ event: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointError)
+}
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+public struct CheckpointContext : Swift::Sendable {
+  @_spi(Experimental) public let identifier: Swift::String
+  @_spi(Experimental) public let traceID: Swift::String
+  @_spi(Experimental) public let customVariables: [Swift::String : RevenueCatUI::CustomVariableValue]
+}
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+public struct CheckpointListenerEvent {
+  @_spi(Experimental) public struct FlowEvent {
+    @_spi(Experimental) public let checkpoint: RevenueCatUI::CheckpointContext
+    @_spi(Experimental) public let type: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent.RevenueCatUI::EventType
+    @_spi(Experimental) public let scope: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent.RevenueCatUI::Scope?
+    @_spi(Experimental) public let timestamp: Foundation::Date
+    @_spi(Experimental) public let flowIdentifier: Swift::String?
+    @_spi(Experimental) public let stepIdentifier: Swift::String?
+    @_spi(Experimental) public let stepType: Swift::String?
+    @_spi(Internal) public func property<Value>(for key: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Value>) -> Value?
+    @_spi(Experimental) public struct Scope : Swift::Hashable, Swift::Sendable {
+      @_spi(Experimental) public static let flow: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent.RevenueCatUI::Scope
+      @_spi(Experimental) public static let paywall: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent.RevenueCatUI::Scope
+      @_spi(Experimental) public static func == (a: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent.RevenueCatUI::Scope, b: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent.RevenueCatUI::Scope) -> Swift::Bool
+      @_spi(Experimental) public func hash(into hasher: inout Swift::Hasher)
+      @_spi(Experimental) public var hashValue: Swift::Int {
+        @_spi(Experimental) get
+      }
+    }
+    @_spi(Experimental) public struct EventType : Swift::RawRepresentable, Swift::Hashable, Swift::Sendable {
+      @_spi(Experimental) public let rawValue: Swift::String
+      @_spi(Experimental) public init(rawValue: Swift::String)
+      @_spi(Experimental) public static let flowStepStarted: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent.RevenueCatUI::EventType
+      @_spi(Experimental) public static let flowStepCompleted: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent.RevenueCatUI::EventType
+      @_spi(Experimental) public static let flowClosed: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::FlowEvent.RevenueCatUI::EventType
+      @_spi(Experimental) @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
+      public typealias RawValue = Swift::String
+    }
+  }
+  @_spi(Experimental) public struct CheckpointCompleted {
+    @_spi(Experimental) public let checkpoint: RevenueCatUI::CheckpointContext
+    @_spi(Experimental) public let result: RevenueCatUI::CheckpointResult
+  }
+  @_spi(Experimental) public struct CheckpointError {
+    @_spi(Experimental) public let checkpoint: RevenueCatUI::CheckpointContext
+    @_spi(Experimental) public let error: any Swift::Error
+    @_spi(Experimental) public let failureKind: RevenueCatUI::CheckpointFailureKind
+  }
+  @_spi(Experimental) public struct CheckpointHit {
+    @_spi(Experimental) public let checkpoint: RevenueCatUI::CheckpointContext
+  }
+  @_spi(Experimental) public struct CheckpointResolved {
+    @_spi(Experimental) public let checkpoint: RevenueCatUI::CheckpointContext
+    @_spi(Experimental) public let outcome: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointResolved.RevenueCatUI::Outcome
+    @_spi(Experimental) public struct Outcome : Swift::RawRepresentable, Swift::Hashable, Swift::Sendable {
+      @_spi(Experimental) public let rawValue: Swift::String
+      @_spi(Experimental) public init(rawValue: Swift::String)
+      @_spi(Experimental) public static let matchedFlow: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointResolved.RevenueCatUI::Outcome
+      @_spi(Experimental) public static let matchedOffering: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointResolved.RevenueCatUI::Outcome
+      @_spi(Experimental) public static let matchedAd: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointResolved.RevenueCatUI::Outcome
+      @_spi(Experimental) public static let noMatch: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointResolved.RevenueCatUI::Outcome
+      @_spi(Experimental) public static let unknownCheckpoint: RevenueCatUI::CheckpointListenerEvent.RevenueCatUI::CheckpointResolved.RevenueCatUI::Outcome
+      @_spi(Experimental) @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
+      public typealias RawValue = Swift::String
+    }
   }
 }
 public struct CustomActionData {
@@ -201,8 +316,9 @@ public protocol CustomerCenterPurchasesType : Swift::Sendable {
   @_spi(Internal) @Sendable func customerInfo(fetchPolicy: RevenueCat::CacheFetchPolicy) async throws -> RevenueCat::CustomerInfo
   @_spi(Internal) @Sendable func products(_ productIdentifiers: [Swift::String]) async -> [RevenueCat::StoreProduct]
   @_spi(Internal) func promotionalOffer(forProductDiscount discount: RevenueCat::StoreProductDiscount, product: RevenueCat::StoreProduct) async throws -> RevenueCat::PromotionalOffer
-  @_spi(Internal) func purchase(product: RevenueCat::StoreProduct, promotionalOffer: RevenueCat::PromotionalOffer?) async throws -> RevenueCat::PurchaseResultData
-  @_spi(Internal) func purchase(package: RevenueCat::Package) async throws -> RevenueCat::PurchaseResultData
+  @_spi(Internal) @_Concurrency::MainActor func purchase(product: RevenueCat::StoreProduct, promotionalOffer: RevenueCat::PromotionalOffer?) async throws -> RevenueCat::PurchaseResultData
+  @_spi(Internal) @_Concurrency::MainActor func purchase(package: RevenueCat::Package) async throws -> RevenueCat::PurchaseResultData
+  @_spi(Internal) @_Concurrency::MainActor func updatePresentationWindow(_ window: UIKit::UIWindow?, reportedBy owner: Swift::AnyObject)
   @_spi(Internal) func track(customerCenterEvent: any RevenueCat::CustomerCenterEventType)
   @_spi(Internal) func loadCustomerCenter() async throws -> RevenueCat::CustomerCenterConfigData
   @_spi(Internal) func restorePurchases() async throws -> RevenueCat::CustomerInfo
@@ -219,7 +335,7 @@ public protocol CustomerCenterPurchasesType : Swift::Sendable {
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 @_Concurrency::MainActor @preconcurrency public struct ChangePlansSheetViewModifier : SwiftUICore::ViewModifier {
-  @_spi(Internal) @_Concurrency::MainActor @preconcurrency public init(isPresented: SwiftUICore::Binding<Swift::Bool>, subscriptionGroupID: Swift::String?, productIDs: [Swift::String])
+  @_spi(Internal) @_Concurrency::MainActor @preconcurrency public init(isPresented: SwiftUICore::Binding<Swift::Bool>, subscriptionGroupID: Swift::String?, productIDs: [Swift::String], currentProductID: Swift::String? = nil)
   @_spi(Internal) @_Concurrency::MainActor @preconcurrency public func body(content: RevenueCatUI::ChangePlansSheetViewModifier.SwiftUICore::Content) -> some SwiftUICore::View
   
   @_spi(Internal) @available(iOS 15.0, *)
@@ -406,37 +522,102 @@ extension SwiftUICore::View {
   @_Concurrency::MainActor @preconcurrency public func customPaywallVariables(_ variables: [Swift::String : RevenueCatUI::CustomVariableValue]) -> some SwiftUICore::View
   
 }
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Internal) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+public typealias ErrorDialogFactory = @_Concurrency::MainActor (RevenueCatUI::ErrorPresentationParams, RevenueCatUI::ErrorDialogFactoryCompletion) -> Swift::Void
+@_spi(Internal) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+public enum ErrorDialogFactoryOutcome : Swift::Sendable, Swift::Equatable {
+  @_spi(Internal) case show(RevenueCatUI::CheckpointErrorDialog)
+  @_spi(Internal) case useDefault
+  @_spi(Internal) case suppress
+  @_spi(Internal) public static func == (a: RevenueCatUI::ErrorDialogFactoryOutcome, b: RevenueCatUI::ErrorDialogFactoryOutcome) -> Swift::Bool
+}
+@_spi(Internal) @_hasMissingDesignatedInitializers @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_Concurrency::MainActor final public class ErrorDialogFactoryCompletion {
+  @_spi(Internal) @_Concurrency::MainActor final public func complete(with outcome: RevenueCatUI::ErrorDialogFactoryOutcome)
+  @_spi(Internal) @objc deinit
+}
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 @_Concurrency::MainActor public protocol ErrorPresenter : AnyObject {
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor func present(params: RevenueCatUI::ErrorPresentationParams, completion: RevenueCatUI::ErrorPresentationCompletion)
+  @_spi(Experimental) @_Concurrency::MainActor func present(params: RevenueCatUI::ErrorPresentationParams, completion: RevenueCatUI::ErrorPresentationCompletion)
 }
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public typealias ErrorPresentationHandler = @_Concurrency::MainActor (RevenueCatUI::ErrorPresentationParams, RevenueCatUI::ErrorPresentationCompletion) -> Swift::Void
-@_spi(InviteOnlyCheckpointsApi) @_hasMissingDesignatedInitializers @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @_hasMissingDesignatedInitializers @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 @_Concurrency::MainActor final public class ErrorPresentationParams {
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor final public let checkpointIdentifier: Swift::String
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor final public let error: any Swift::Error
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor final public let customVariables: [Swift::String : RevenueCatUI::CustomVariableValue]
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor final public let kind: RevenueCatUI::CheckpointFailureKind
-  @_spi(InviteOnlyCheckpointsApi) @objc deinit
-}
-@_spi(InviteOnlyCheckpointsApi) @_hasMissingDesignatedInitializers @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
-@_Concurrency::MainActor final public class ErrorPresentationCompletion {
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor final public func complete()
-  @_spi(InviteOnlyCheckpointsApi) @objc deinit
-}
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
-public struct FlowPresentationMode : Swift::Hashable, Swift::CustomStringConvertible, Swift::Sendable {
-  @_spi(InviteOnlyCheckpointsApi) public static let `default`: RevenueCatUI::FlowPresentationMode
-  @_spi(InviteOnlyCheckpointsApi) public static let modalFullScreen: RevenueCatUI::FlowPresentationMode
-  @_spi(InviteOnlyCheckpointsApi) public static let modalSheet: RevenueCatUI::FlowPresentationMode
-  @_spi(InviteOnlyCheckpointsApi) public var description: Swift::String {
-    @_spi(InviteOnlyCheckpointsApi) get
+  @_spi(Experimental) @_Concurrency::MainActor final public let checkpointIdentifier: Swift::String
+  @_spi(Experimental) @_Concurrency::MainActor final public let error: any Swift::Error
+  @_spi(Experimental) @_Concurrency::MainActor final public let customVariables: [Swift::String : RevenueCatUI::CustomVariableValue]
+  @_spi(Experimental) @_Concurrency::MainActor final public let kind: RevenueCatUI::CheckpointFailureKind
+  @_spi(Experimental) @_Concurrency::MainActor final public var windowScene: UIKit::UIWindowScene? {
+    @_spi(Experimental) get
   }
-  @_spi(InviteOnlyCheckpointsApi) public static func == (a: RevenueCatUI::FlowPresentationMode, b: RevenueCatUI::FlowPresentationMode) -> Swift::Bool
-  @_spi(InviteOnlyCheckpointsApi) public func hash(into hasher: inout Swift::Hasher)
-  @_spi(InviteOnlyCheckpointsApi) public var hashValue: Swift::Int {
-    @_spi(InviteOnlyCheckpointsApi) get
+  @_spi(Experimental) @objc deinit
+}
+@_spi(Experimental) @_hasMissingDesignatedInitializers @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_Concurrency::MainActor final public class ErrorPresentationCompletion {
+  @_spi(Experimental) @_Concurrency::MainActor final public func complete()
+  @_spi(Experimental) @objc deinit
+}
+public typealias FlowEventHandler = @_Concurrency::MainActor @Sendable (_ event: RevenueCatUI::FlowEvent) -> Swift::Void
+@_hasMissingDesignatedInitializers @objc(RCFlowEvent) final public class FlowEvent : ObjectiveC::NSObject, @unchecked Swift::Sendable {
+  @objc final public let rawProperties: [Swift::String : Any]
+  final public func property<Value>(for key: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Value>) -> Value?
+  @objc override final public func isEqual(_ object: Any?) -> Swift::Bool
+  @objc override final public var hash: Swift::Int {
+    @objc get
+  }
+  @objc override final public var description: Swift::String {
+    @objc get
+  }
+  public struct Key<Value> : Swift::Sendable {
+    public let name: Swift::String
+  }
+  public struct Keys {
+    public static let eventType: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let timestamp: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::UInt64>
+    public static let flowId: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let flowName: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let stepId: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let stepType: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let screenType: RevenueCatUI::FlowEvent.RevenueCatUI::Key<[Swift::String]>
+    public static let screenName: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let traceId: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let locale: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let experimentId: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let experimentVariant: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let fromStepId: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let toStepId: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let entryReason: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let isFirstStep: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::Bool>
+    public static let isLastStep: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::Bool>
+    public static let paywallId: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let offeringId: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let paywallRevision: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::Int>
+    public static let sessionId: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let displayMode: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::String>
+    public static let darkMode: RevenueCatUI::FlowEvent.RevenueCatUI::Key<Swift::Bool>
+  }
+  public struct EventTypes {
+    public static let flowStepStarted: Swift::String
+    public static let flowStepCompleted: Swift::String
+    public static let flowClose: Swift::String
+    public static let paywallImpression: Swift::String
+    public static let paywallClose: Swift::String
+  }
+  @objc deinit
+}
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+public struct FlowPresentationMode : Swift::Hashable, Swift::CustomStringConvertible, Swift::Sendable {
+  @_spi(Experimental) public static let `default`: RevenueCatUI::FlowPresentationMode
+  @_spi(Experimental) public static let modalFullScreen: RevenueCatUI::FlowPresentationMode
+  @_spi(Experimental) public static let modalSheet: RevenueCatUI::FlowPresentationMode
+  @_spi(Experimental) public var description: Swift::String {
+    @_spi(Experimental) get
+  }
+  @_spi(Experimental) public static func == (a: RevenueCatUI::FlowPresentationMode, b: RevenueCatUI::FlowPresentationMode) -> Swift::Bool
+  @_spi(Experimental) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Experimental) public var hashValue: Swift::Int {
+    @_spi(Experimental) get
   }
 }
 public protocol PaywallFontProvider {
@@ -457,7 +638,11 @@ open class CustomPaywallFontProvider : RevenueCatUI::PaywallFontProvider {
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers @available(iOS 15.0, macOS 12.0, tvOS 15.0, *)
 @objc(RCPaywallFooterViewController) @_Concurrency::MainActor @preconcurrency final public class PaywallFooterViewController : RevenueCatUI::PaywallViewController {
+  @available(*, deprecated, message: "Use the initializer with performPurchaseWithContext instead.")
   @_Concurrency::MainActor @preconcurrency public init(offering: RevenueCat::Offering? = nil, performPurchase: @escaping RevenueCatUI::PerformPurchase, performRestore: @escaping RevenueCatUI::PerformRestore, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
+  @_disfavoredOverload @_Concurrency::MainActor @preconcurrency public init(offering: RevenueCat::Offering? = nil, performPurchaseWithContext: @escaping RevenueCatUI::PerformPurchaseWithContext, performRestore: @escaping RevenueCatUI::PerformRestore, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
+  @objc @_Concurrency::MainActor @preconcurrency public init(offering: RevenueCat::Offering? = nil, purchaseHandlerWithContext: any RevenueCatUI::PaywallPurchaseHandlerWithContext, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
+  @available(*, deprecated, message: "Use the initializer with purchaseHandlerWithContext instead.")
   @objc @_Concurrency::MainActor @preconcurrency public init(offering: RevenueCat::Offering? = nil, purchaseHandler: (any RevenueCatUI::PaywallPurchaseHandler)?, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
   @objc @_Concurrency::MainActor @preconcurrency public init(offering: RevenueCat::Offering? = nil, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
   @available(*, deprecated, message: "use init with Offering instead")
@@ -524,37 +709,44 @@ public typealias PaywallInteractionHandler = @_Concurrency::MainActor @Sendable 
   }
   @objc deinit
 }
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public typealias PaywallPresentationCompletion = @_Concurrency::MainActor (RevenueCatUI::PaywallPresentationResult) -> Swift::Void
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 @_Concurrency::MainActor public protocol PaywallPresenter : AnyObject {
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor func present(params: RevenueCatUI::PaywallPresentationParams, completion: @escaping RevenueCatUI::PaywallPresentationCompletion)
+  @_spi(Experimental) @_Concurrency::MainActor func present(params: RevenueCatUI::PaywallPresentationParams, completion: @escaping RevenueCatUI::PaywallPresentationCompletion)
 }
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public typealias PaywallPresentationHandler = @_Concurrency::MainActor (RevenueCatUI::PaywallPresentationParams, @escaping RevenueCatUI::PaywallPresentationCompletion) -> Swift::Void
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 @_Concurrency::MainActor public struct PaywallPresentationParams {
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor public let checkpointIdentifier: Swift::String
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor public let customVariables: [Swift::String : RevenueCatUI::CustomVariableValue]
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor public let presentationMode: RevenueCatUI::FlowPresentationMode
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor public let offering: RevenueCat::Offering
+  @_spi(Experimental) @_Concurrency::MainActor public let checkpointIdentifier: Swift::String
+  @_spi(Experimental) @_Concurrency::MainActor public let customVariables: [Swift::String : RevenueCatUI::CustomVariableValue]
+  @_spi(Experimental) @_Concurrency::MainActor public let presentationMode: RevenueCatUI::FlowPresentationMode
+  @_spi(Experimental) @_Concurrency::MainActor public let offering: RevenueCat::Offering
+  @_spi(Experimental) @_Concurrency::MainActor public var windowScene: UIKit::UIWindowScene? {
+    @_spi(Experimental) get
+  }
 }
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 @_Concurrency::MainActor public struct PaywallPresentationResult : Swift::Hashable {
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor public static let continued: RevenueCatUI::PaywallPresentationResult
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor public static let closed: RevenueCatUI::PaywallPresentationResult
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor public static let navigatedBack: RevenueCatUI::PaywallPresentationResult
-  @_spi(InviteOnlyCheckpointsApi) nonisolated public static func == (a: RevenueCatUI::PaywallPresentationResult, b: RevenueCatUI::PaywallPresentationResult) -> Swift::Bool
-  @_spi(InviteOnlyCheckpointsApi) nonisolated public func hash(into hasher: inout Swift::Hasher)
-  @_spi(InviteOnlyCheckpointsApi) nonisolated public var hashValue: Swift::Int {
-    @_spi(InviteOnlyCheckpointsApi) get
+  @_spi(Experimental) @_Concurrency::MainActor public static let continued: RevenueCatUI::PaywallPresentationResult
+  @_spi(Experimental) @_Concurrency::MainActor public static let closed: RevenueCatUI::PaywallPresentationResult
+  @_spi(Experimental) @_Concurrency::MainActor public static let navigatedBack: RevenueCatUI::PaywallPresentationResult
+  @_spi(Experimental) nonisolated public static func == (a: RevenueCatUI::PaywallPresentationResult, b: RevenueCatUI::PaywallPresentationResult) -> Swift::Bool
+  @_spi(Experimental) nonisolated public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Experimental) nonisolated public var hashValue: Swift::Int {
+    @_spi(Experimental) get
   }
 }
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 @available(tvOS, unavailable, message: "RevenueCatUI does not support tvOS yet")
 @_Concurrency::MainActor @preconcurrency public struct PaywallView : SwiftUICore::View {
-  @_Concurrency::MainActor @preconcurrency public init(fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, performPurchase: RevenueCatUI::PerformPurchase? = nil, performRestore: RevenueCatUI::PerformRestore? = nil)
-  @_Concurrency::MainActor @preconcurrency public init(offering: RevenueCat::Offering, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, performPurchase: RevenueCatUI::PerformPurchase? = nil, performRestore: RevenueCatUI::PerformRestore? = nil)
+  @available(*, deprecated, message: "Use the initializer with performPurchaseWithContext instead.")
+  @_Concurrency::MainActor @preconcurrency public init(fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, performPurchase: RevenueCatUI::PerformPurchase?, performRestore: RevenueCatUI::PerformRestore? = nil)
+  @available(*, deprecated, message: "Use the initializer with performPurchaseWithContext instead.")
+  @_Concurrency::MainActor @preconcurrency public init(offering: RevenueCat::Offering, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, performPurchase: RevenueCatUI::PerformPurchase?, performRestore: RevenueCatUI::PerformRestore? = nil)
+  @_disfavoredOverload @_Concurrency::MainActor @preconcurrency public init(fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, performPurchaseWithContext: RevenueCatUI::PerformPurchaseWithContext? = nil, performRestore: RevenueCatUI::PerformRestore? = nil)
+  @_disfavoredOverload @_Concurrency::MainActor @preconcurrency public init(offering: RevenueCat::Offering, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, performPurchaseWithContext: RevenueCatUI::PerformPurchaseWithContext? = nil, performRestore: RevenueCatUI::PerformRestore? = nil)
   @_spi(Internal) @_Concurrency::MainActor @preconcurrency public init(offeringIdentifier: Swift::String, displayCloseButton: Swift::Bool = false)
   @_spi(Internal) @_Concurrency::MainActor @preconcurrency public init(offering: RevenueCat::Offering, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, introEligibility: RevenueCatUI::TrialOrIntroEligibilityChecker? = nil, simulatePromoEligible: Swift::Bool = false, performPurchase: RevenueCatUI::PerformPurchase? = nil, performRestore: RevenueCatUI::PerformRestore? = nil)
   @_spi(Internal) @_Concurrency::MainActor @preconcurrency public init(workflowContext: RevenueCatUI::WorkflowContext, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, introEligibility: RevenueCatUI::TrialOrIntroEligibilityChecker? = nil, simulatePromoEligible: Swift::Bool = false, performPurchase: RevenueCatUI::PerformPurchase? = nil, performRestore: RevenueCatUI::PerformRestore? = nil)
@@ -576,11 +768,16 @@ public typealias PaywallPresentationHandler = @_Concurrency::MainActor (RevenueC
   @objc @_Concurrency::MainActor @preconcurrency public func setCustomVariableNumber(_ value: Swift::Double, forKey key: Swift::String)
   @objc @_Concurrency::MainActor @preconcurrency public func setCustomVariableBool(_ value: Swift::Bool, forKey key: Swift::String)
   @objc @_Concurrency::MainActor @preconcurrency convenience public init(offering: RevenueCat::Offering? = nil, displayCloseButton: Swift::Bool = false, shouldBlockTouchEvents: Swift::Bool = false, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
-  @_Concurrency::MainActor @preconcurrency convenience public init(offering: RevenueCat::Offering? = nil, fonts: any RevenueCatUI::PaywallFontProvider, displayCloseButton: Swift::Bool = false, shouldBlockTouchEvents: Swift::Bool = false, performPurchase: RevenueCatUI::PerformPurchase? = nil, performRestore: RevenueCatUI::PerformRestore? = nil, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
+  @available(*, deprecated, message: "Use the initializer with performPurchaseWithContext instead.")
+  @_Concurrency::MainActor @preconcurrency convenience public init(offering: RevenueCat::Offering? = nil, fonts: any RevenueCatUI::PaywallFontProvider, displayCloseButton: Swift::Bool = false, shouldBlockTouchEvents: Swift::Bool = false, performPurchase: RevenueCatUI::PerformPurchase?, performRestore: RevenueCatUI::PerformRestore? = nil, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
+  @available(*, deprecated, message: "Use the initializer with purchaseHandlerWithContext instead.")
   @objc @_Concurrency::MainActor @preconcurrency convenience public init(offering: RevenueCat::Offering? = nil, displayCloseButton: Swift::Bool = false, shouldBlockTouchEvents: Swift::Bool = false, purchaseHandler: (any RevenueCatUI::PaywallPurchaseHandler)?, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
+  @_disfavoredOverload @_Concurrency::MainActor @preconcurrency convenience public init(offering: RevenueCat::Offering? = nil, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, shouldBlockTouchEvents: Swift::Bool = false, performPurchaseWithContext: RevenueCatUI::PerformPurchaseWithContext? = nil, performRestore: RevenueCatUI::PerformRestore? = nil, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
+  @objc @_Concurrency::MainActor @preconcurrency convenience public init(offering: RevenueCat::Offering? = nil, displayCloseButton: Swift::Bool = false, shouldBlockTouchEvents: Swift::Bool = false, purchaseHandlerWithContext: any RevenueCatUI::PaywallPurchaseHandlerWithContext, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
   @available(*, deprecated, message: "use init with Offering instead")
   @_Concurrency::MainActor @preconcurrency convenience public init(offeringIdentifier: Swift::String, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, shouldBlockTouchEvents: Swift::Bool = false, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
   @_spi(Internal) @_Concurrency::MainActor @preconcurrency convenience public init(offeringIdentifier: Swift::String, presentedOfferingContext: RevenueCat::PresentedOfferingContext, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, shouldBlockTouchEvents: Swift::Bool = false, performPurchase: RevenueCatUI::PerformPurchase? = nil, performRestore: RevenueCatUI::PerformRestore? = nil, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
+  @_spi(Internal) @_disfavoredOverload @_Concurrency::MainActor @preconcurrency convenience public init(offeringIdentifier: Swift::String, presentedOfferingContext: RevenueCat::PresentedOfferingContext, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), displayCloseButton: Swift::Bool = false, shouldBlockTouchEvents: Swift::Bool = false, performPurchaseWithContext: RevenueCatUI::PerformPurchaseWithContext?, performRestore: RevenueCatUI::PerformRestore? = nil, dismissRequestedHandler: ((_ controller: RevenueCatUI::PaywallViewController) -> Swift::Void)? = nil)
   @_Concurrency::MainActor @preconcurrency @objc required dynamic public init?(coder: Foundation::NSCoder)
   @_Concurrency::MainActor @preconcurrency @objc override dynamic public func viewDidLoad()
   @_Concurrency::MainActor @preconcurrency @objc override dynamic public func viewWillAppear(_ animated: Swift::Bool)
@@ -614,6 +811,7 @@ extension RevenueCatUI::PaywallViewController : UIKit::UIAdaptivePresentationCon
   @objc(paywallViewControllerDidOpenWebCheckout:) optional func paywallViewControllerDidOpenWebCheckout(_ controller: RevenueCatUI::PaywallViewController)
   @objc(paywallViewController:didOpenURL:) optional func paywallViewController(_ controller: RevenueCatUI::PaywallViewController, didOpenURL url: Foundation::URL)
   @objc(paywallViewController:didTrackInteraction:) optional func paywallViewController(_ controller: RevenueCatUI::PaywallViewController, didTrackInteraction event: RevenueCatUI::PaywallInteractionEvent)
+  @objc(paywallViewController:didTrackFlowEvent:) optional func paywallViewController(_ controller: RevenueCatUI::PaywallViewController, didTrackFlowEvent event: RevenueCatUI::FlowEvent)
   @objc(paywallViewController:didFailPurchasingWithError:) optional func paywallViewController(_ controller: RevenueCatUI::PaywallViewController, didFailPurchasingWith error: Foundation::NSError)
   @objc(paywallViewControllerDidStartRestore:) optional func paywallViewControllerDidStartRestore(_ controller: RevenueCatUI::PaywallViewController)
   @objc(paywallViewController:didFinishRestoringWithCustomerInfo:) optional func paywallViewController(_ controller: RevenueCatUI::PaywallViewController, didFinishRestoringWith customerInfo: RevenueCat::CustomerInfo)
@@ -629,17 +827,40 @@ extension RevenueCatUI::PaywallViewController : UIKit::UIAdaptivePresentationCon
   @objc func performPurchase(for package: RevenueCat::Package, completion: @escaping (_ userCancelled: Swift::Bool, _ error: (any Swift::Error)?) -> Swift::Void)
   @objc func performRestore(completion: @escaping (_ success: Swift::Bool, _ error: (any Swift::Error)?) -> Swift::Void)
 }
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, *)
+@available(iOS 15.0, macOS 12.0, tvOS 15.0, *)
+@_Concurrency::MainActor @objc(RCPaywallPurchaseHandlerWithContext) public protocol PaywallPurchaseHandlerWithContext {
+  @objc @_Concurrency::MainActor func performPurchase(with context: RevenueCatUI::PaywallPurchaseContext, completion: @escaping (_ userCancelled: Swift::Bool, _ error: (any Swift::Error)?) -> Swift::Void)
+  @objc @_Concurrency::MainActor func performRestore(completion: @escaping (_ success: Swift::Bool, _ error: (any Swift::Error)?) -> Swift::Void)
+}
+@_spi(Experimental) @available(iOS 15.0, *)
 extension RevenueCat::Purchases {
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor final public var paywallPresenter: (any RevenueCatUI::PaywallPresenter)? {
-    @_spi(InviteOnlyCheckpointsApi) get
-    @_spi(InviteOnlyCheckpointsApi) set
+  @_spi(Experimental) @_Concurrency::MainActor final public var paywallPresenter: (any RevenueCatUI::PaywallPresenter)? {
+    @_spi(Experimental) get
+    @_spi(Experimental) set
   }
-  @_spi(InviteOnlyCheckpointsApi) @_Concurrency::MainActor final public var errorPresenter: (any RevenueCatUI::ErrorPresenter)? {
-    @_spi(InviteOnlyCheckpointsApi) get
-    @_spi(InviteOnlyCheckpointsApi) set
+  @_spi(Experimental) @_Concurrency::MainActor final public var errorPresenter: (any RevenueCatUI::ErrorPresenter)? {
+    @_spi(Experimental) get
+    @_spi(Experimental) set
   }
-  @_spi(InviteOnlyCheckpointsApi) final public func checkpoint(_ identifier: Swift::String, customVariables: [Swift::String : RevenueCatUI::CustomVariableValue] = [:], presentationMode: RevenueCatUI::FlowPresentationMode = .default, paywallPresenter: RevenueCatUI::PaywallPresentationHandler? = nil, errorPresenter: RevenueCatUI::ErrorPresentationHandler? = nil, _ onPassed: @escaping (RevenueCatUI::CheckpointResult) -> Swift::Void)
+  @_spi(Experimental) @_Concurrency::MainActor final public var adPresenter: (any RevenueCatUI::AdPresenter)? {
+    @_spi(Experimental) get
+    @_spi(Experimental) set
+  }
+  @_spi(Experimental) final public func checkpoint(_ identifier: Swift::String, customVariables: [Swift::String : RevenueCatUI::CustomVariableValue] = [:], presentationMode: RevenueCatUI::FlowPresentationMode = .default, paywallPresenter: RevenueCatUI::PaywallPresentationHandler? = nil, errorPresenter: RevenueCatUI::ErrorPresentationHandler? = nil, _ onPassed: @escaping (RevenueCatUI::CheckpointResult) -> Swift::Void)
+  @_spi(Internal) @_Concurrency::MainActor final public func checkpoint(_ identifier: Swift::String, customVariables: [Swift::String : RevenueCatUI::CustomVariableValue] = [:], presentationMode: RevenueCatUI::FlowPresentationMode = .default, paywallPresenter: RevenueCatUI::PaywallPresentationHandler? = nil, errorDialogFactory: RevenueCatUI::ErrorDialogFactory?, onInvocationEnd: @escaping @_Concurrency::MainActor () -> Swift::Void, _ onPassed: @escaping (RevenueCatUI::CheckpointResult) -> Swift::Void)
+  @_spi(Internal) @_Concurrency::MainActor final public func checkpoint(_ identifier: Swift::String, customVariables: [Swift::String : RevenueCatUI::CustomVariableValue] = [:], presentationMode: RevenueCatUI::FlowPresentationMode = .default, paywallPresenter: RevenueCatUI::PaywallPresentationHandler? = nil, errorDialogFactory: RevenueCatUI::ErrorDialogFactory?, listener: any RevenueCatUI::CheckpointListener, onInvocationEnd: @escaping @_Concurrency::MainActor () -> Swift::Void, _ onPassed: @escaping @_Concurrency::MainActor (RevenueCatUI::CheckpointResult) -> Swift::Void)
+  @_spi(Experimental) final public func checkpoint(_ identifier: Swift::String, in windowScene: UIKit::UIWindowScene, customVariables: [Swift::String : RevenueCatUI::CustomVariableValue] = [:], presentationMode: RevenueCatUI::FlowPresentationMode = .default, paywallPresenter: RevenueCatUI::PaywallPresentationHandler? = nil, errorPresenter: RevenueCatUI::ErrorPresentationHandler? = nil, _ onPassed: @escaping (RevenueCatUI::CheckpointResult) -> Swift::Void)
+}
+@_spi(Internal) @available(iOS 15.0, *)
+extension RevenueCat::Purchases {
+  @_spi(Internal) @_Concurrency::MainActor final public func checkpoint(_ identifier: Swift::String, customVariables: [Swift::String : RevenueCatUI::CustomVariableValue] = [:], presentationMode: RevenueCatUI::FlowPresentationMode = .default, paywallPresenter: RevenueCatUI::PaywallPresentationHandler? = nil, errorDialogFactory: RevenueCatUI::ErrorDialogFactory?, _ onPassed: @escaping (RevenueCatUI::CheckpointResult) -> Swift::Void)
+}
+@_spi(Experimental) @available(iOS 15.0, *)
+extension RevenueCat::Purchases {
+  @_spi(Experimental) @_Concurrency::MainActor final public func addCheckpointListener(_ listener: any RevenueCatUI::CheckpointListener)
+  @_spi(Experimental) @_Concurrency::MainActor final public func removeCheckpointListener(_ listener: any RevenueCatUI::CheckpointListener)
+  @_spi(Experimental) @_Concurrency::MainActor final public func checkpoint(_ identifier: Swift::String, customVariables: [Swift::String : RevenueCatUI::CustomVariableValue] = [:], presentationMode: RevenueCatUI::FlowPresentationMode = .default, paywallPresenter: RevenueCatUI::PaywallPresentationHandler? = nil, errorPresenter: RevenueCatUI::ErrorPresentationHandler? = nil, listener: any RevenueCatUI::CheckpointListener, _ onPassed: @escaping (RevenueCatUI::CheckpointResult) -> Swift::Void)
+  @_spi(Experimental) @_Concurrency::MainActor final public func checkpoint(_ identifier: Swift::String, in windowScene: UIKit::UIWindowScene, customVariables: [Swift::String : RevenueCatUI::CustomVariableValue] = [:], presentationMode: RevenueCatUI::FlowPresentationMode = .default, paywallPresenter: RevenueCatUI::PaywallPresentationHandler? = nil, errorPresenter: RevenueCatUI::ErrorPresentationHandler? = nil, listener: any RevenueCatUI::CheckpointListener, _ onPassed: @escaping (RevenueCatUI::CheckpointResult) -> Swift::Void)
 }
 extension RevenueCat::Purchases {
   @available(iOS 15.0, macOS 12.0, *)
@@ -657,6 +878,11 @@ public struct ResumeAction : Swift::Sendable {
 }
 extension RevenueCatUI::ResumeAction {
   @_Concurrency::MainActor public func callAsFunction(shouldProceed: Swift::Bool = true)
+}
+extension UIKit::UIApplication {
+  @_spi(Internal) @_Concurrency::MainActor @preconcurrency public static var extensionSafeApplication: UIKit::UIApplication? {
+    @_spi(Internal) get
+  }
 }
 @_spi(Internal) final public class TrialOrIntroEligibilityChecker : Combine::ObservableObject {
   @_spi(Internal) public typealias Checker = @Sendable ([RevenueCat::Package]) async -> [RevenueCat::Package : RevenueCat::IntroEligibilityStatus]
@@ -696,8 +922,11 @@ extension RevenueCatUI::PaywallPresentationMode {
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public struct MyAppPurchaseLogic {
   public let performPurchase: RevenueCatUI::PerformPurchase
+  public let performPurchaseWithContext: RevenueCatUI::PerformPurchaseWithContext
   public let performRestore: RevenueCatUI::PerformRestore
+  @available(*, deprecated, message: "Use the initializer with performPurchaseWithContext instead.")
   public init(performPurchase: @escaping RevenueCatUI::PerformPurchase, performRestore: @escaping RevenueCatUI::PerformRestore)
+  @_disfavoredOverload public init(performPurchaseWithContext: @escaping RevenueCatUI::PerformPurchaseWithContext, performRestore: @escaping RevenueCatUI::PerformRestore)
 }
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 @available(tvOS, unavailable, message: "RevenueCatUI does not support tvOS yet")
@@ -711,6 +940,8 @@ extension SwiftUICore::View {
   
   @_Concurrency::MainActor @preconcurrency public func presentPaywallIfNeeded(requiredEntitlementIdentifier: Swift::String, offering: RevenueCat::Offering? = nil, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), presentationMode: RevenueCatUI::PaywallPresentationMode = .default, myAppPurchaseLogic: RevenueCatUI::MyAppPurchaseLogic? = nil, purchaseStarted: RevenueCatUI::PurchaseOfPackageStartedHandler? = nil, purchaseCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseCancelled: RevenueCatUI::PurchaseCancelledHandler? = nil, restoreStarted: RevenueCatUI::RestoreStartedHandler? = nil, restoreCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseFailure: RevenueCatUI::PurchaseFailureHandler? = nil, restoreFailure: RevenueCatUI::PurchaseFailureHandler? = nil, webCheckoutOpened: RevenueCatUI::WebCheckoutOpenedHandler? = nil, urlOpened: RevenueCatUI::URLOpenedHandler? = nil, onInteraction: RevenueCatUI::PaywallInteractionHandler? = nil, onDismiss: (() -> Swift::Void)? = nil) -> some SwiftUICore::View
   
+  @_Concurrency::MainActor @preconcurrency public func presentPaywallIfNeeded(requiredEntitlementIdentifier: Swift::String, offering: RevenueCat::Offering? = nil, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), presentationMode: RevenueCatUI::PaywallPresentationMode = .default, myAppPurchaseLogic: RevenueCatUI::MyAppPurchaseLogic? = nil, purchaseStarted: RevenueCatUI::PurchaseOfPackageStartedHandler? = nil, purchaseCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseCancelled: RevenueCatUI::PurchaseCancelledHandler? = nil, restoreStarted: RevenueCatUI::RestoreStartedHandler? = nil, restoreCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseFailure: RevenueCatUI::PurchaseFailureHandler? = nil, restoreFailure: RevenueCatUI::PurchaseFailureHandler? = nil, webCheckoutOpened: RevenueCatUI::WebCheckoutOpenedHandler? = nil, urlOpened: RevenueCatUI::URLOpenedHandler? = nil, onInteraction: RevenueCatUI::PaywallInteractionHandler? = nil, onFlowEvent: RevenueCatUI::FlowEventHandler?, onDismiss: (() -> Swift::Void)? = nil) -> some SwiftUICore::View
+  
   @available(iOS, deprecated: 1, renamed: "presentPaywallIfNeeded(offering:fonts:presentationMode:shouldDisplay:purchaseStarted:purchaseCompleted:purchaseCancelled:restoreStarted:restoreCompleted:purchaseFailure:restoreFailure:onDismiss:)")
   @available(tvOS, deprecated: 1, renamed: "presentPaywallIfNeeded(offering:fonts:presentationMode:shouldDisplay:purchaseStarted:purchaseCompleted:purchaseCancelled:restoreStarted:restoreCompleted:purchaseFailure:restoreFailure:onDismiss:)")
   @available(watchOS, deprecated: 1, renamed: "presentPaywallIfNeeded(offering:fonts:presentationMode:shouldDisplay:purchaseStarted:purchaseCompleted:purchaseCancelled:restoreStarted:restoreCompleted:purchaseFailure:restoreFailure:onDismiss:)")
@@ -720,7 +951,11 @@ extension SwiftUICore::View {
   
   @_Concurrency::MainActor @preconcurrency public func presentPaywallIfNeeded(offering: RevenueCat::Offering? = nil, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), presentationMode: RevenueCatUI::PaywallPresentationMode = .default, myAppPurchaseLogic: RevenueCatUI::MyAppPurchaseLogic? = nil, shouldDisplay: @escaping @Sendable (RevenueCat::CustomerInfo) -> Swift::Bool, purchaseStarted: RevenueCatUI::PurchaseOfPackageStartedHandler? = nil, purchaseCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseCancelled: RevenueCatUI::PurchaseCancelledHandler? = nil, restoreStarted: RevenueCatUI::RestoreStartedHandler? = nil, restoreCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseFailure: RevenueCatUI::PurchaseFailureHandler? = nil, restoreFailure: RevenueCatUI::PurchaseFailureHandler? = nil, webCheckoutOpened: RevenueCatUI::WebCheckoutOpenedHandler? = nil, urlOpened: RevenueCatUI::URLOpenedHandler? = nil, onInteraction: RevenueCatUI::PaywallInteractionHandler? = nil, onDismiss: (() -> Swift::Void)? = nil) -> some SwiftUICore::View
   
+  @_Concurrency::MainActor @preconcurrency public func presentPaywallIfNeeded(offering: RevenueCat::Offering? = nil, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), presentationMode: RevenueCatUI::PaywallPresentationMode = .default, myAppPurchaseLogic: RevenueCatUI::MyAppPurchaseLogic? = nil, shouldDisplay: @escaping @Sendable (RevenueCat::CustomerInfo) -> Swift::Bool, purchaseStarted: RevenueCatUI::PurchaseOfPackageStartedHandler? = nil, purchaseCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseCancelled: RevenueCatUI::PurchaseCancelledHandler? = nil, restoreStarted: RevenueCatUI::RestoreStartedHandler? = nil, restoreCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseFailure: RevenueCatUI::PurchaseFailureHandler? = nil, restoreFailure: RevenueCatUI::PurchaseFailureHandler? = nil, webCheckoutOpened: RevenueCatUI::WebCheckoutOpenedHandler? = nil, urlOpened: RevenueCatUI::URLOpenedHandler? = nil, onInteraction: RevenueCatUI::PaywallInteractionHandler? = nil, onFlowEvent: RevenueCatUI::FlowEventHandler?, onDismiss: (() -> Swift::Void)? = nil) -> some SwiftUICore::View
+  
   @_Concurrency::MainActor @preconcurrency public func presentPaywall(offering: SwiftUICore::Binding<RevenueCat::Offering?>, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), presentationMode: RevenueCatUI::PaywallPresentationMode = .default, myAppPurchaseLogic: RevenueCatUI::MyAppPurchaseLogic? = nil, purchaseStarted: RevenueCatUI::PurchaseOfPackageStartedHandler? = nil, purchaseCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseCancelled: RevenueCatUI::PurchaseCancelledHandler? = nil, restoreStarted: RevenueCatUI::RestoreStartedHandler? = nil, restoreCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseFailure: RevenueCatUI::PurchaseFailureHandler? = nil, restoreFailure: RevenueCatUI::PurchaseFailureHandler? = nil, webCheckoutOpened: RevenueCatUI::WebCheckoutOpenedHandler? = nil, urlOpened: RevenueCatUI::URLOpenedHandler? = nil, onInteraction: RevenueCatUI::PaywallInteractionHandler? = nil, onDismiss: (() -> Swift::Void)? = nil) -> some SwiftUICore::View
+  
+  @_Concurrency::MainActor @preconcurrency public func presentPaywall(offering: SwiftUICore::Binding<RevenueCat::Offering?>, fonts: any RevenueCatUI::PaywallFontProvider = DefaultPaywallFontProvider(), presentationMode: RevenueCatUI::PaywallPresentationMode = .default, myAppPurchaseLogic: RevenueCatUI::MyAppPurchaseLogic? = nil, purchaseStarted: RevenueCatUI::PurchaseOfPackageStartedHandler? = nil, purchaseCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseCancelled: RevenueCatUI::PurchaseCancelledHandler? = nil, restoreStarted: RevenueCatUI::RestoreStartedHandler? = nil, restoreCompleted: RevenueCatUI::PurchaseOrRestoreCompletedHandler? = nil, purchaseFailure: RevenueCatUI::PurchaseFailureHandler? = nil, restoreFailure: RevenueCatUI::PurchaseFailureHandler? = nil, webCheckoutOpened: RevenueCatUI::WebCheckoutOpenedHandler? = nil, urlOpened: RevenueCatUI::URLOpenedHandler? = nil, onInteraction: RevenueCatUI::PaywallInteractionHandler? = nil, onFlowEvent: RevenueCatUI::FlowEventHandler?, onDismiss: (() -> Swift::Void)? = nil) -> some SwiftUICore::View
   
 }
 public typealias PaywallTierChangeHandler = @_Concurrency::MainActor @Sendable (_ tier: RevenueCat::PaywallData.RevenueCat::Tier, _ localizedName: Swift::String) -> Swift::Void
@@ -780,6 +1015,14 @@ public typealias WebCheckoutOpenedHandler = @_Concurrency::MainActor @Sendable (
 public typealias URLOpenedHandler = @_Concurrency::MainActor @Sendable (_ url: Foundation::URL) -> Swift::Void
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public typealias PerformPurchase = @_Concurrency::MainActor @Sendable (_ packageToPurchase: RevenueCat::Package) async -> (userCancelled: Swift::Bool, error: (any Swift::Error)?)
+@_hasMissingDesignatedInitializers @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@objc(RCPaywallPurchaseContext) final public class PaywallPurchaseContext : ObjectiveC::NSObject, Swift::Sendable {
+  @objc final public let package: RevenueCat::Package
+  @objc final public let promotionalOffer: RevenueCat::PromotionalOffer?
+  @objc deinit
+}
+@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+public typealias PerformPurchaseWithContext = @_Concurrency::MainActor @Sendable (_ context: RevenueCatUI::PaywallPurchaseContext) async -> (userCancelled: Swift::Bool, error: (any Swift::Error)?)
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 public typealias PerformRestore = @_Concurrency::MainActor @Sendable () async -> (success: Swift::Bool, error: (any Swift::Error)?)
 public typealias PurchaseFailureHandler = @_Concurrency::MainActor @Sendable (Foundation::NSError) -> Swift::Void
@@ -835,6 +1078,8 @@ extension SwiftUICore::View {
   
   @_Concurrency::MainActor @preconcurrency public func onPaywallInteraction(_ handler: @escaping RevenueCatUI::PaywallInteractionHandler) -> some SwiftUICore::View
   
+  @_Concurrency::MainActor @preconcurrency public func onFlowEvent(_ handler: @escaping RevenueCatUI::FlowEventHandler) -> some SwiftUICore::View
+  
 }
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 extension SwiftUICore::View {
@@ -866,6 +1111,8 @@ public enum WorkflowPreview {
             variableConfig: .init(variableCompatibilityMap: [:], functionCompatibilityMap: [:])
         ), presentedOfferingContext: RevenueCat::PresentedOfferingContext? = nil, workflowBlobRef: Swift::String? = nil, traceId: Swift::String? = nil, checkpointIdentifier: Swift::String? = nil) throws -> RevenueCatUI::WorkflowContext
 }
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+extension RevenueCatUI::AdPresentationParams : Swift::Sendable {}
 @available(iOS 15.0, *)
 @available(macOS, unavailable)
 @available(tvOS, unavailable)
@@ -886,13 +1133,15 @@ extension RevenueCatUI::ManageSubscriptionSheetModifier : Swift::Sendable {}
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 extension RevenueCatUI::CustomerCenterView : Swift::Sendable {}
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 extension RevenueCatUI::ErrorPresentationParams : Swift::Sendable {}
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Internal) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+extension RevenueCatUI::ErrorDialogFactoryCompletion : Swift::Sendable {}
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 extension RevenueCatUI::ErrorPresentationCompletion : Swift::Sendable {}
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 extension RevenueCatUI::PaywallPresentationParams : Swift::Sendable {}
-@_spi(InviteOnlyCheckpointsApi) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+@_spi(Experimental) @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 extension RevenueCatUI::PaywallPresentationResult : Swift::Sendable {}
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 @available(tvOS, unavailable, message: "RevenueCatUI does not support tvOS yet")

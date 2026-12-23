@@ -8,12 +8,14 @@ Unofficial .NET bindings for the [RevenueCat](https://www.revenuecat.com/) SDKs,
 
 | Package | Platform | Wraps | Current version |
 |---|---|---|---|
-| [RevenueCat.DotNet.Bindings](https://www.nuget.org/packages/RevenueCat.DotNet.Bindings) | .NET iOS | [purchases-ios](https://github.com/RevenueCat/purchases-ios) | 5.99.0 |
-| [RevenueCatUI.DotNet.Bindings](https://www.nuget.org/packages/RevenueCatUI.DotNet.Bindings) | .NET iOS | purchases-ios (UI) | 5.99.0 |
-| [RevenueCat.DotNet.Android.Bindings](https://www.nuget.org/packages/RevenueCat.DotNet.Android.Bindings) | .NET Android | [purchases-android](https://github.com/RevenueCat/purchases-android) | 11.0.0 |
-| [RevenueCatUI.DotNet.Android.Bindings](https://www.nuget.org/packages/RevenueCatUI.DotNet.Android.Bindings) | .NET Android | purchases-android (UI) | 11.0.0 |
+| [RevenueCat.DotNet.Bindings](https://www.nuget.org/packages/RevenueCat.DotNet.Bindings) | .NET iOS | [purchases-ios](https://github.com/RevenueCat/purchases-ios) | 5.114.0 |
+| [RevenueCatUI.DotNet.Bindings](https://www.nuget.org/packages/RevenueCatUI.DotNet.Bindings) | .NET iOS | purchases-ios (UI) | 5.114.0 |
+| [RevenueCat.DotNet.Android.Bindings](https://www.nuget.org/packages/RevenueCat.DotNet.Android.Bindings) | .NET Android | [purchases-android](https://github.com/RevenueCat/purchases-android) | 11.10.1 |
+| [RevenueCatUI.DotNet.Android.Bindings](https://www.nuget.org/packages/RevenueCatUI.DotNet.Android.Bindings) | .NET Android | purchases-android (UI) | 11.10.1 |
 
 The binding package version tracks the underlying native RevenueCat SDK version.
+
+**Requirements:** since 5.114.0 (iOS) / 11.10.1 (Android) the packages target **.NET 11** (`net11.0-ios`, `net11.0-android`). For .NET 10, use 5.99.0 / 11.0.0. Building for Android with .NET 11 needs **JDK 21** or newer.
 
 ## Configure
 

@@ -36,4 +36,24 @@ public class RevenueCatService : IRevenueCatService
 
         return tcs.Task;
     }
+
+    public Task<IReadOnlyList<string>> GetOfferingIdsAsync()
+    {
+        var tcs = new TaskCompletionSource<IReadOnlyList<string>>();
+
+        _logger.LogInformation("Fetching offerings…");
+        RevenueCat.RCPurchases.SharedPurchases.OfferingsWithCompletionHandler((offerings, error) =>
+        {
+            if (error != null)
+            {
+                _logger.LogError("Failed to fetch offerings: {Error}", error.LocalizedDescription);
+                tcs.TrySetResult([]);
+                return;
+            }
+
+            tcs.TrySetResult(offerings?.All.Keys.Select(key => key.ToString()).ToList() ?? []);
+        });
+
+        return tcs.Task;
+    }
 }

@@ -11,13 +11,13 @@ using Object = Java.Lang.Object;
 namespace Sample.Android.Views;
 
 /// <summary>
-/// The single Activity in the sample. It owns a <see cref="PaywallActivityLauncher"/> registered
+/// The main Activity of the sample. It owns a <see cref="PaywallActivityLauncher"/> registered
 /// during OnCreate (required by AndroidX Activity Result API). When MvvmCross navigates to
 /// <see cref="PaywallViewModel"/> the custom presenter calls <see cref="LaunchPaywall"/> instead
 /// of starting a new Activity/Fragment managed by MvvmCross.
 /// </summary>
 [MvxActivityPresentation]
-[Activity(Label = "RevenueCat Sample", MainLauncher = true, Theme = "@style/AppTheme")]
+[Activity(Label = "RevenueCat Sample", Theme = "@style/AppTheme")]
 public class MainView : MvxActivity<MainViewModel>
 {
     private PaywallActivityLauncher _paywallLauncher = null!;

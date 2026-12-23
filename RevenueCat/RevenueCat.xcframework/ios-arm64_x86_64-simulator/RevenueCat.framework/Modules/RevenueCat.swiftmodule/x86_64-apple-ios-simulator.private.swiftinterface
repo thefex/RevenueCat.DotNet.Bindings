@@ -1,7 +1,7 @@
 // swift-interface-format-version: 1.0
-// swift-compiler-version: Apple Swift version 6.4 effective-5.10 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+// swift-compiler-version: Apple Swift version 6.4.4 effective-5.10 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)
 // swift-module-flags: -target x86_64-apple-ios15.0-simulator -enable-objc-interop -enable-library-evolution -language-mode 5 -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name RevenueCat
-// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.4
 import AdServices
 import Combine
 import CommonCrypto
@@ -23,6 +23,7 @@ import os
 import zlib
 @_spi(Internal) public enum AdEventCaptureMethod : Swift::String, Swift::Codable, Swift::Sendable {
   @_spi(Internal) case iosAdMobAdapter
+  @_spi(Internal) case iosRevenueCatAds
   @_spi(Internal) case flutterAdMobAdapter
   @_spi(Internal) case reactNativeAdMobAdapter
   @_spi(Internal) case unityAdMobAdapter
@@ -312,6 +313,10 @@ public struct AdRewardEarnedUnverified : Swift::Codable, Swift::Equatable, Swift
 }
 @objc @_hasMissingDesignatedInitializers @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
 final public class AdTracker : ObjectiveC::NSObject {
+  final public var isEnabled: Swift::Bool {
+    get
+    set
+  }
   final public func trackAdFailedToLoad(_ data: RevenueCat::AdFailedToLoad)
   @_spi(Internal) final public func trackAdFailedToLoad(_ data: RevenueCat::AdFailedToLoad, captureMethod: RevenueCat::AdEventCaptureMethod)
   final public func trackRewardedAdPromptShown(_ data: RevenueCat::AdRewardPromptShown)
@@ -531,11 +536,11 @@ extension RevenueCat::AttributionNetwork : Swift::Encodable {
   }
 }
 @_spi(Internal) public protocol BranchResolver : AnyObject {
-  @_spi(Internal) func resolve(_ branch: RevenueCat::WorkflowBranch) async -> RevenueCat::WorkflowStepID
+  @_spi(Internal) func resolve(_ branch: RevenueCat::WorkflowBranch, entryCheckpointIdentifier: Swift::String?, customVariables: [Swift::String : RevenueCat::CheckpointValue]) async -> RevenueCat::WorkflowStepID
 }
 @_spi(Internal) final public class DisabledBranchResolver : RevenueCat::BranchResolver {
   @_spi(Internal) public init()
-  @_spi(Internal) final public func resolve(_ branch: RevenueCat::WorkflowBranch) async -> RevenueCat::WorkflowStepID
+  @_spi(Internal) final public func resolve(_ branch: RevenueCat::WorkflowBranch, entryCheckpointIdentifier: Swift::String?, customVariables: [Swift::String : RevenueCat::CheckpointValue]) async -> RevenueCat::WorkflowStepID
   @_spi(Internal) @objc deinit
 }
 @objc(RCCacheFetchPolicy) public enum CacheFetchPolicy : Swift::Int {
@@ -551,6 +556,15 @@ extension RevenueCat::AttributionNetwork : Swift::Encodable {
   }
 }
 extension RevenueCat::CacheFetchPolicy : Swift::Sendable {
+}
+@_spi(Internal) public enum CheckpointType : Swift::String, Swift::Equatable, Swift::Codable, Swift::Sendable {
+  @_spi(Internal) case standard
+  @_spi(Internal) case custom
+  @_spi(Internal) public init?(rawValue: Swift::String)
+  @_spi(Internal) public typealias RawValue = Swift::String
+  @_spi(Internal) public var rawValue: Swift::String {
+    @_spi(Internal) get
+  }
 }
 @_spi(Internal) public enum CheckpointValue : Swift::Equatable, Swift::Hashable, Swift::Sendable {
   @_spi(Internal) case string(Swift::String)
@@ -590,9 +604,24 @@ extension RevenueCat::CacheFetchPolicy : Swift::Sendable {
     @_spi(Internal) get
   }
 }
+@_spi(Internal) public enum StandardCheckpointIdentifier : Swift::String, Swift::Sendable {
+  @_spi(Internal) case appForegrounded
+  @_spi(Internal) case appSessionStarted
+  @_spi(Internal) public var checkpointType: RevenueCat::CheckpointType {
+    @_spi(Internal) get
+  }
+  @_spi(Internal) public init?(rawValue: Swift::String)
+  @_spi(Internal) public typealias RawValue = Swift::String
+  @_spi(Internal) public var rawValue: Swift::String {
+    @_spi(Internal) get
+  }
+}
 @_spi(Internal) final public class CheckpointParams : Swift::Equatable, Swift::Hashable, Swift::CustomStringConvertible, @unchecked Swift::Sendable {
   @_spi(Internal) final public let customVariables: [Swift::String : RevenueCat::CheckpointValue]
   @_spi(Internal) public init(customVariables: [Swift::String : RevenueCat::CheckpointValue] = [:])
+  @_spi(Internal) public init(customVariables: [Swift::String : RevenueCat::CheckpointValue], checkpointType: RevenueCat::CheckpointType)
+  @_spi(Internal) public init(customVariables: [Swift::String : RevenueCat::CheckpointValue], checkpointType: RevenueCat::CheckpointType, triggerDate: Foundation::Date?)
+  @_spi(Internal) public init(customVariables: [Swift::String : RevenueCat::CheckpointValue], checkpointType: RevenueCat::CheckpointType, triggerDate: Foundation::Date?, expectedAppUserID: Swift::String?)
   @_spi(Internal) public static func == (lhs: RevenueCat::CheckpointParams, rhs: RevenueCat::CheckpointParams) -> Swift::Bool
   @_spi(Internal) final public func hash(into hasher: inout Swift::Hasher)
   @_spi(Internal) final public var description: Swift::String {
@@ -605,7 +634,8 @@ extension RevenueCat::CacheFetchPolicy : Swift::Sendable {
 }
 @_spi(Internal) public enum CheckpointResolution {
   @_spi(Internal) case matchedWorkflow(RevenueCat::ResolvedCheckpointWorkflow)
-  @_spi(Internal) case matchedOffering(RevenueCat::Offering, traceID: Swift::String)
+  @_spi(Internal) case matchedOffering(RevenueCat::Offering, traceID: Swift::String, onPresented: (@Sendable () -> Swift::Void)?)
+  @_spi(Internal) case matchedAd(RevenueCat::ResolvedAdStep)
   @_spi(Internal) case noAction(RevenueCat::CheckpointResolutionReason)
 }
 @_spi(Internal) public enum CheckpointResolutionReason : Swift::Sendable {
@@ -793,6 +823,8 @@ extension RevenueCat::Checksum {
     @objc public func with(storeKitVersion version: RevenueCat::StoreKitVersion) -> RevenueCat::Configuration.RevenueCat::Builder
     @_spi(Experimental) @discardableResult
     public func with(introEligibilityWarmupPriority: _Concurrency::TaskPriority) -> RevenueCat::Configuration.RevenueCat::Builder
+    @objc public func with(deviceIdentifierCollectionMode: RevenueCat::DeviceIdentifierCollectionMode) -> RevenueCat::Configuration.RevenueCat::Builder
+    @available(*, deprecated, message: "Use with(deviceIdentifierCollectionMode:): .automatic for true, .functional for false")
     @objc public func with(automaticDeviceIdentifierCollectionEnabled: Swift::Bool) -> RevenueCat::Configuration.RevenueCat::Builder
     @_spi(Internal) @objc(withIAMEnabled:) public func with(iamEnabled: Swift::Bool) -> RevenueCat::Configuration.RevenueCat::Builder
     @_spi(Internal) @objc(withIAMEnabled:keychainAccessGroup:) public func with(iamEnabled: Swift::Bool, keychainAccessGroup: Swift::String) -> RevenueCat::Configuration.RevenueCat::Builder
@@ -802,6 +834,10 @@ extension RevenueCat::Checksum {
     @objc deinit
   }
   @objc deinit
+}
+extension RevenueCat::Configuration.RevenueCat::Builder {
+  @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
+  public func with(adTrackingEnabled: Swift::Bool) -> RevenueCat::Configuration.RevenueCat::Builder
 }
 extension RevenueCat::Configuration {
   @objc(RCEntitlementVerificationMode) public enum EntitlementVerificationMode : Swift::Int {
@@ -815,6 +851,12 @@ extension RevenueCat::Configuration {
       get
     }
   }
+}
+@_hasMissingDesignatedInitializers @objc(RCDeviceIdentifierCollectionMode) final public class DeviceIdentifierCollectionMode : ObjectiveC::NSObject {
+  @objc public static let automatic: RevenueCat::DeviceIdentifierCollectionMode
+  @objc public static let functional: RevenueCat::DeviceIdentifierCollectionMode
+  @objc public static let manualOnly: RevenueCat::DeviceIdentifierCollectionMode
+  @objc deinit
 }
 @_spi(Internal) public struct ConfiguredStoreEnvironment : Swift::Sendable {
   @_spi(Internal) public init(apiKey: Swift::String, storeFrontCountryCode: @autoclosure @escaping @Sendable () -> Swift::String?)
@@ -924,6 +966,7 @@ extension RevenueCat::Configuration {
       @_spi(Internal) case storePlayStore
       @_spi(Internal) case testStore
       @_spi(Internal) case galaxyStore
+      @_spi(Internal) case rokuStore
       @_spi(Internal) case storeStripe
       @_spi(Internal) case storePromotional
       @_spi(Internal) case storeAmazon
@@ -1599,6 +1642,8 @@ extension RevenueCat::Configuration.RevenueCat::Builder {
   @objc(RCPaddle) case paddle = 9
   @objc(RCTestStore) case testStore = 10
   @objc(RCGalaxy) case galaxy = 11
+  @objc(RCRoku) case roku = 12
+  @objc(RCPayPal) case payPal = 13
   public init?(rawValue: Swift::Int)
   public typealias RawValue = Swift::Int
   public var rawValue: Swift::Int {
@@ -1784,6 +1829,7 @@ public struct EntitlementReward : Swift::Sendable, Swift::Equatable {
   @objc(RCPurchaseBelongsToOtherUser) case purchaseBelongsToOtherUser = 40
   @objc(RCExpiredWebPurchaseToken) case expiredWebPurchaseToken = 41
   @objc(RCTestStoreSimulatedPurchaseError) case testStoreSimulatedPurchaseError = 42
+  @objc(RCItemNotPurchasedError) case itemNotPurchasedError = 43
   public init?(rawValue: Swift::Int)
   public typealias RawValue = Swift::Int
   public static var _nsErrorDomain: Swift::String {
@@ -1851,6 +1897,7 @@ final public class FileRepository : RevenueCat::FileRepositoryType, @unchecked S
   @_spi(Internal) convenience public init()
   @_spi(Internal) final public func prefetch(urls: [RevenueCat::InputURL])
   @_spi(Internal) final public func generateOrGetCachedFileURL(for url: RevenueCat::InputURL, withChecksum checksum: RevenueCat::Checksum?) async throws -> RevenueCat::OutputURL
+  @_spi(Internal) final public func streamingURL(for url: RevenueCat::InputURL) async -> Foundation::URL
   @_spi(Internal) final public func getCachedFileURL(for url: RevenueCat::InputURL, withChecksum checksum: RevenueCat::Checksum?) -> RevenueCat::OutputURL?
   @_spi(Internal) @objc deinit
 }
@@ -1911,6 +1958,7 @@ extension RevenueCat::FileRepository {
   @_spi(Internal) @objc(identityWithSignInWithAppleToken:) public static func signInWithApple(_ identityToken: Foundation::Data) -> RevenueCat::Identity
   @_spi(Internal) @objc(identityWithOIDCToken:) public static func oidc(_ identityToken: Foundation::Data) -> RevenueCat::Identity
   @_spi(Internal) @objc(identityWithFirebaseToken:) public static func firebase(_ identityToken: Foundation::Data) -> RevenueCat::Identity
+  @_spi(Internal) @objc(identityWithGoogleToken:) public static func google(_ identityToken: Foundation::Data) -> RevenueCat::Identity
   @_spi(Internal) @objc final public var identitySource: RevenueCat::IdentitySource {
     @_spi(Internal) @objc get
   }
@@ -2119,6 +2167,59 @@ extension RevenueCat::LogLevel : Swift::Comparable {
   public var rawValue: Swift::Int {
     get
   }
+}
+@_spi(Experimental) @_hasMissingDesignatedInitializers @objc(RCMultiSeatDataSharingConsentEligibility) final public class MultiSeatDataSharingConsentEligibility : ObjectiveC::NSObject, Swift::Sendable {
+  @_spi(Experimental) @objc public static let eligible: RevenueCat::MultiSeatDataSharingConsentEligibility
+  @_spi(Experimental) @objc public static let alreadyConsented: RevenueCat::MultiSeatDataSharingConsentEligibility
+  @_spi(Experimental) @objc public static let noOwnedActiveSubscription: RevenueCat::MultiSeatDataSharingConsentEligibility
+  @_spi(Experimental) @objc public static let notAppleManaged: RevenueCat::MultiSeatDataSharingConsentEligibility
+  @_spi(Experimental) @objc final public let rawValue: Swift::String
+  @_spi(Experimental) @objc final public var isEligible: Swift::Bool {
+    @_spi(Experimental) @objc get
+  }
+  @_spi(Experimental) public static func ~= (lhs: RevenueCat::MultiSeatDataSharingConsentEligibility, rhs: RevenueCat::MultiSeatDataSharingConsentEligibility) -> Swift::Bool
+  @_spi(Experimental) @objc override final public func isEqual(_ object: Any?) -> Swift::Bool
+  @_spi(Experimental) @objc override final public var hash: Swift::Int {
+    @_spi(Experimental) @objc get
+  }
+  @_spi(Experimental) @objc override final public var description: Swift::String {
+    @_spi(Experimental) @objc get
+  }
+  @_spi(Experimental) @objc deinit
+}
+@_spi(Experimental) @_hasMissingDesignatedInitializers @objc(RCMultiSeatPriceTier) final public class MultiSeatPriceTier : ObjectiveC::NSObject, Swift::Sendable {
+  @_spi(Experimental) @objc final public let minimumSeats: Swift::Int
+  @_spi(Experimental) final public let maximumSeats: Swift::Int?
+  @_spi(Experimental) @available(swift, obsoleted: 0.0.1, renamed: "maximumSeats")
+  @objc(maximumSeats) final public var maximumSeatsNumber: Foundation::NSNumber? {
+    @_spi(Experimental) @objc get
+  }
+  @_spi(Experimental) final public let pricePerSeat: Foundation::Decimal
+  @_spi(Experimental) @available(swift, obsoleted: 0.0.1, renamed: "pricePerSeat")
+  @objc(pricePerSeat) final public var pricePerSeatDecimalNumber: Foundation::NSDecimalNumber {
+    @_spi(Experimental) @objc get
+  }
+  @_spi(Experimental) @objc final public let localizedPricePerSeatString: Swift::String
+  @_spi(Experimental) @objc final public let currencyCode: Swift::String?
+  @_spi(Experimental) @objc override final public func isEqual(_ object: Any?) -> Swift::Bool
+  @_spi(Experimental) @objc override final public var hash: Swift::Int {
+    @_spi(Experimental) @objc get
+  }
+  @_spi(Experimental) @objc override final public var description: Swift::String {
+    @_spi(Experimental) @objc get
+  }
+  @_spi(Experimental) @objc deinit
+}
+@_spi(Experimental) @_hasMissingDesignatedInitializers @objc(RCMultiSeatTieredPricing) final public class MultiSeatTieredPricing : ObjectiveC::NSObject, Swift::Sendable {
+  @_spi(Experimental) @objc final public let priceTiers: [RevenueCat::MultiSeatPriceTier]
+  @_spi(Experimental) @objc override final public func isEqual(_ object: Any?) -> Swift::Bool
+  @_spi(Experimental) @objc override final public var hash: Swift::Int {
+    @_spi(Experimental) @objc get
+  }
+  @_spi(Experimental) @objc override final public var description: Swift::String {
+    @_spi(Experimental) @objc get
+  }
+  @_spi(Experimental) @objc deinit
 }
 @_hasMissingDesignatedInitializers @objc(RCNonSubscriptionTransaction) final public class NonSubscriptionTransaction : ObjectiveC::NSObject {
   @objc final public let productIdentifier: Swift::String
@@ -3115,11 +3216,24 @@ extension RevenueCat::PaywallComponent {
   }
   @_spi(Internal) public struct ImageUrls : Swift::Codable, Swift::Sendable, Swift::Hashable, Swift::Equatable {
     @_spi(Internal) public init(width: Swift::Int, height: Swift::Int, original: Foundation::URL, heic: Foundation::URL, heicLowRes: Foundation::URL)
-    @_spi(Internal) public let width: Swift::Int
-    @_spi(Internal) public let height: Swift::Int
+    @_spi(Internal) public var width: Swift::Int {
+      get
+    }
+    @_spi(Internal) public var height: Swift::Int {
+      get
+    }
     @_spi(Internal) public let original: Foundation::URL
     @_spi(Internal) public let heic: Foundation::URL
     @_spi(Internal) public let heicLowRes: Foundation::URL
+    @_spi(Internal) @available(iOS 15.0, macOS 12.0, watchOS 8.0, tvOS 15.0, *)
+    public var placeholderURL: Foundation::URL {
+      @_spi(Internal) get
+    }
+    @_spi(Internal) @available(iOS 15.0, macOS 12.0, watchOS 8.0, tvOS 15.0, *)
+    public var cachedAlternativeURL: Foundation::URL? {
+      @_spi(Internal) get
+    }
+    @_spi(Internal) public func resized(width: Swift::Int, height: Swift::Int) -> RevenueCat::PaywallComponent.RevenueCat::ImageUrls
     @_spi(Internal) public static func == (a: RevenueCat::PaywallComponent.RevenueCat::ImageUrls, b: RevenueCat::PaywallComponent.RevenueCat::ImageUrls) -> Swift::Bool
     @_spi(Internal) public func encode(to encoder: any Swift::Encoder) throws
     @_spi(Internal) public func hash(into hasher: inout Swift::Hasher)
@@ -3427,6 +3541,28 @@ extension RevenueCat::PaywallComponent {
       @_spi(Internal) get
     }
     @_spi(Internal) public init(from decoder: any Swift::Decoder) throws
+  }
+  @_spi(Internal) public struct GlassEffect : Swift::Codable, Swift::Sendable, Swift::Hashable, Swift::Equatable {
+    @_spi(Internal) public enum Style : Swift::String, Swift::Codable, Swift::Sendable, Swift::Hashable, Swift::Equatable {
+      @_spi(Internal) case regular
+      @_spi(Internal) case clear
+      @_spi(Internal) public init(from decoder: any Swift::Decoder) throws
+      @_spi(Internal) public init?(rawValue: Swift::String)
+      @_spi(Internal) public typealias RawValue = Swift::String
+      @_spi(Internal) public var rawValue: Swift::String {
+        @_spi(Internal) get
+      }
+    }
+    @_spi(Internal) public let style: RevenueCat::PaywallComponent.RevenueCat::GlassEffect.RevenueCat::Style
+    @_spi(Internal) public let tint: RevenueCat::PaywallComponent.RevenueCat::ColorScheme?
+    @_spi(Internal) public init(style: RevenueCat::PaywallComponent.RevenueCat::GlassEffect.RevenueCat::Style, tint: RevenueCat::PaywallComponent.RevenueCat::ColorScheme? = nil)
+    @_spi(Internal) public init(from decoder: any Swift::Decoder) throws
+    @_spi(Internal) public static func == (a: RevenueCat::PaywallComponent.RevenueCat::GlassEffect, b: RevenueCat::PaywallComponent.RevenueCat::GlassEffect) -> Swift::Bool
+    @_spi(Internal) public func encode(to encoder: any Swift::Encoder) throws
+    @_spi(Internal) public func hash(into hasher: inout Swift::Hasher)
+    @_spi(Internal) public var hashValue: Swift::Int {
+      @_spi(Internal) get
+    }
   }
 }
 @_spi(Internal) public struct MinMax : Swift::Codable, Swift::Hashable, Swift::Sendable {
@@ -4334,8 +4470,9 @@ extension _StoreKit_SwiftUI::SubscriptionStoreView {
     @_spi(Internal) final public let shadow: RevenueCat::PaywallComponent.RevenueCat::Shadow?
     @_spi(Internal) final public let badge: RevenueCat::PaywallComponent.RevenueCat::Badge?
     @_spi(Internal) final public let overflow: RevenueCat::PaywallComponent.RevenueCat::StackComponent.RevenueCat::Overflow?
+    @_spi(Internal) final public let glassEffect: RevenueCat::PaywallComponent.RevenueCat::GlassEffect?
     @_spi(Internal) final public let overrides: RevenueCat::PaywallComponent.RevenueCat::ComponentOverrides<RevenueCat::PaywallComponent.RevenueCat::PartialStackComponent>?
-    @_spi(Internal) public init(name: Swift::String? = nil, visible: Swift::Bool? = nil, components: [RevenueCat::PaywallComponent], dimension: RevenueCat::PaywallComponent.RevenueCat::Dimension = .vertical(.center, .start), size: RevenueCat::PaywallComponent.RevenueCat::Size = .init(width: .fill, height: .fit(nil)), spacing: CoreFoundation::CGFloat? = nil, backgroundColor: RevenueCat::PaywallComponent.RevenueCat::ColorScheme? = nil, background: RevenueCat::PaywallComponent.RevenueCat::Background? = nil, padding: RevenueCat::PaywallComponent.RevenueCat::Padding = .zero, margin: RevenueCat::PaywallComponent.RevenueCat::Padding = .zero, shape: RevenueCat::PaywallComponent.RevenueCat::Shape? = nil, border: RevenueCat::PaywallComponent.RevenueCat::Border? = nil, shadow: RevenueCat::PaywallComponent.RevenueCat::Shadow? = nil, badge: RevenueCat::PaywallComponent.RevenueCat::Badge? = nil, overflow: RevenueCat::PaywallComponent.RevenueCat::StackComponent.RevenueCat::Overflow? = nil, overrides: RevenueCat::PaywallComponent.RevenueCat::ComponentOverrides<RevenueCat::PaywallComponent.RevenueCat::PartialStackComponent>? = nil)
+    @_spi(Internal) public init(name: Swift::String? = nil, visible: Swift::Bool? = nil, components: [RevenueCat::PaywallComponent], dimension: RevenueCat::PaywallComponent.RevenueCat::Dimension = .vertical(.center, .start), size: RevenueCat::PaywallComponent.RevenueCat::Size = .init(width: .fill, height: .fit(nil)), spacing: CoreFoundation::CGFloat? = nil, backgroundColor: RevenueCat::PaywallComponent.RevenueCat::ColorScheme? = nil, background: RevenueCat::PaywallComponent.RevenueCat::Background? = nil, padding: RevenueCat::PaywallComponent.RevenueCat::Padding = .zero, margin: RevenueCat::PaywallComponent.RevenueCat::Padding = .zero, shape: RevenueCat::PaywallComponent.RevenueCat::Shape? = nil, border: RevenueCat::PaywallComponent.RevenueCat::Border? = nil, shadow: RevenueCat::PaywallComponent.RevenueCat::Shadow? = nil, badge: RevenueCat::PaywallComponent.RevenueCat::Badge? = nil, overflow: RevenueCat::PaywallComponent.RevenueCat::StackComponent.RevenueCat::Overflow? = nil, glassEffect: RevenueCat::PaywallComponent.RevenueCat::GlassEffect? = nil, overrides: RevenueCat::PaywallComponent.RevenueCat::ComponentOverrides<RevenueCat::PaywallComponent.RevenueCat::PartialStackComponent>? = nil)
     @_spi(Internal) final public func hash(into hasher: inout Swift::Hasher)
     @_spi(Internal) public static func == (lhs: RevenueCat::PaywallComponent.RevenueCat::StackComponent, rhs: RevenueCat::PaywallComponent.RevenueCat::StackComponent) -> Swift::Bool
     @_spi(Internal) @objc deinit
@@ -4359,8 +4496,9 @@ extension _StoreKit_SwiftUI::SubscriptionStoreView {
     @_spi(Internal) final public let border: RevenueCat::PaywallComponent.RevenueCat::Border?
     @_spi(Internal) final public let shadow: RevenueCat::PaywallComponent.RevenueCat::Shadow?
     @_spi(Internal) final public let overflow: RevenueCat::PaywallComponent.RevenueCat::StackComponent.RevenueCat::Overflow?
+    @_spi(Internal) final public let glassEffect: RevenueCat::PaywallComponent.RevenueCat::GlassEffect?
     @_spi(Internal) final public let badge: RevenueCat::PaywallComponent.RevenueCat::Badge?
-    @_spi(Internal) public init(name: Swift::String? = nil, visible: Swift::Bool? = true, dimension: RevenueCat::PaywallComponent.RevenueCat::Dimension? = nil, size: RevenueCat::PaywallComponent.RevenueCat::Size? = nil, spacing: CoreFoundation::CGFloat? = nil, backgroundColor: RevenueCat::PaywallComponent.RevenueCat::ColorScheme? = nil, background: RevenueCat::PaywallComponent.RevenueCat::Background? = nil, padding: RevenueCat::PaywallComponent.RevenueCat::Padding? = nil, margin: RevenueCat::PaywallComponent.RevenueCat::Padding? = nil, shape: RevenueCat::PaywallComponent.RevenueCat::Shape? = nil, border: RevenueCat::PaywallComponent.RevenueCat::Border? = nil, shadow: RevenueCat::PaywallComponent.RevenueCat::Shadow? = nil, overflow: RevenueCat::PaywallComponent.RevenueCat::StackComponent.RevenueCat::Overflow? = nil, badge: RevenueCat::PaywallComponent.RevenueCat::Badge? = nil)
+    @_spi(Internal) public init(name: Swift::String? = nil, visible: Swift::Bool? = true, dimension: RevenueCat::PaywallComponent.RevenueCat::Dimension? = nil, size: RevenueCat::PaywallComponent.RevenueCat::Size? = nil, spacing: CoreFoundation::CGFloat? = nil, backgroundColor: RevenueCat::PaywallComponent.RevenueCat::ColorScheme? = nil, background: RevenueCat::PaywallComponent.RevenueCat::Background? = nil, padding: RevenueCat::PaywallComponent.RevenueCat::Padding? = nil, margin: RevenueCat::PaywallComponent.RevenueCat::Padding? = nil, shape: RevenueCat::PaywallComponent.RevenueCat::Shape? = nil, border: RevenueCat::PaywallComponent.RevenueCat::Border? = nil, shadow: RevenueCat::PaywallComponent.RevenueCat::Shadow? = nil, overflow: RevenueCat::PaywallComponent.RevenueCat::StackComponent.RevenueCat::Overflow? = nil, glassEffect: RevenueCat::PaywallComponent.RevenueCat::GlassEffect? = nil, badge: RevenueCat::PaywallComponent.RevenueCat::Badge? = nil)
     @_spi(Internal) final public func hash(into hasher: inout Swift::Hasher)
     @_spi(Internal) public static func == (lhs: RevenueCat::PaywallComponent.RevenueCat::PartialStackComponent, rhs: RevenueCat::PaywallComponent.RevenueCat::PartialStackComponent) -> Swift::Bool
     @_spi(Internal) @objc deinit
@@ -4373,10 +4511,35 @@ extension _StoreKit_SwiftUI::SubscriptionStoreView {
 }
 @_spi(Internal) extension RevenueCat::PaywallComponent {
   @_spi(Internal) final public class StickyFooterComponent : RevenueCat::PaywallComponentBase {
+    @_spi(Internal) public enum Layout : Swift::String, RevenueCat::PaywallComponentBase {
+      @_spi(Internal) case normal
+      @_spi(Internal) case splitLeading
+      @_spi(Internal) case splitTrailing
+      @_spi(Internal) public init(from decoder: any Swift::Decoder) throws
+      @_spi(Internal) public init?(rawValue: Swift::String)
+      @_spi(Internal) public typealias RawValue = Swift::String
+      @_spi(Internal) public var rawValue: Swift::String {
+        @_spi(Internal) get
+      }
+    }
+    @_spi(Internal) final public let layout: RevenueCat::PaywallComponent.RevenueCat::StickyFooterComponent.RevenueCat::Layout?
+    @_spi(Internal) final public let overrides: RevenueCat::PaywallComponent.RevenueCat::ComponentOverrides<RevenueCat::PaywallComponent.RevenueCat::PartialStickyFooterComponent>?
     @_spi(Internal) final public let stack: RevenueCat::PaywallComponent.RevenueCat::StackComponent
-    @_spi(Internal) public init(stack: RevenueCat::PaywallComponent.RevenueCat::StackComponent)
+    @_spi(Internal) public init(stack: RevenueCat::PaywallComponent.RevenueCat::StackComponent, layout: RevenueCat::PaywallComponent.RevenueCat::StickyFooterComponent.RevenueCat::Layout? = nil, overrides: RevenueCat::PaywallComponent.RevenueCat::ComponentOverrides<RevenueCat::PaywallComponent.RevenueCat::PartialStickyFooterComponent>? = nil)
     @_spi(Internal) final public func hash(into hasher: inout Swift::Hasher)
     @_spi(Internal) public static func == (lhs: RevenueCat::PaywallComponent.RevenueCat::StickyFooterComponent, rhs: RevenueCat::PaywallComponent.RevenueCat::StickyFooterComponent) -> Swift::Bool
+    @_spi(Internal) @objc deinit
+    @_spi(Internal) final public func encode(to encoder: any Swift::Encoder) throws
+    @_spi(Internal) final public var hashValue: Swift::Int {
+      @_spi(Internal) get
+    }
+    @_spi(Internal) public init(from decoder: any Swift::Decoder) throws
+  }
+  @_spi(Internal) final public class PartialStickyFooterComponent : RevenueCat::PaywallPartialComponent {
+    @_spi(Internal) final public let layout: RevenueCat::PaywallComponent.RevenueCat::StickyFooterComponent.RevenueCat::Layout?
+    @_spi(Internal) public init(layout: RevenueCat::PaywallComponent.RevenueCat::StickyFooterComponent.RevenueCat::Layout? = nil)
+    @_spi(Internal) final public func hash(into hasher: inout Swift::Hasher)
+    @_spi(Internal) public static func == (lhs: RevenueCat::PaywallComponent.RevenueCat::PartialStickyFooterComponent, rhs: RevenueCat::PaywallComponent.RevenueCat::PartialStickyFooterComponent) -> Swift::Bool
     @_spi(Internal) @objc deinit
     @_spi(Internal) final public func encode(to encoder: any Swift::Encoder) throws
     @_spi(Internal) final public var hashValue: Swift::Int {
@@ -4556,7 +4719,7 @@ extension _StoreKit_SwiftUI::SubscriptionStoreView {
     @_spi(Internal) final public var fontWeightResolved: RevenueCat::PaywallComponent.RevenueCat::FontWeight? {
       @_spi(Internal) get
     }
-    @_spi(Internal) public init(visible: Swift::Bool? = true, name: Swift::String? = nil, text: RevenueCat::PaywallComponent.RevenueCat::LocalizationKey? = nil, fontName: Swift::String? = nil, fontWeight: RevenueCat::PaywallComponent.RevenueCat::FontWeight? = nil, color: RevenueCat::PaywallComponent.RevenueCat::ColorScheme? = nil, backgroundColor: RevenueCat::PaywallComponent.RevenueCat::ColorScheme? = nil, size: RevenueCat::PaywallComponent.RevenueCat::Size? = nil, padding: RevenueCat::PaywallComponent.RevenueCat::Padding? = nil, margin: RevenueCat::PaywallComponent.RevenueCat::Padding? = nil, fontSize: CoreFoundation::CGFloat? = nil, horizontalAlignment: RevenueCat::PaywallComponent.RevenueCat::HorizontalAlignment? = nil, fontWeightInt: Swift::Int? = nil)
+    @_spi(Internal) public init(visible: Swift::Bool? = nil, name: Swift::String? = nil, text: RevenueCat::PaywallComponent.RevenueCat::LocalizationKey? = nil, fontName: Swift::String? = nil, fontWeight: RevenueCat::PaywallComponent.RevenueCat::FontWeight? = nil, color: RevenueCat::PaywallComponent.RevenueCat::ColorScheme? = nil, backgroundColor: RevenueCat::PaywallComponent.RevenueCat::ColorScheme? = nil, size: RevenueCat::PaywallComponent.RevenueCat::Size? = nil, padding: RevenueCat::PaywallComponent.RevenueCat::Padding? = nil, margin: RevenueCat::PaywallComponent.RevenueCat::Padding? = nil, fontSize: CoreFoundation::CGFloat? = nil, horizontalAlignment: RevenueCat::PaywallComponent.RevenueCat::HorizontalAlignment? = nil, fontWeightInt: Swift::Int? = nil)
     @_spi(Internal) final public func hash(into hasher: inout Swift::Hasher)
     @_spi(Internal) public static func == (lhs: RevenueCat::PaywallComponent.RevenueCat::PartialTextComponent, rhs: RevenueCat::PaywallComponent.RevenueCat::PartialTextComponent) -> Swift::Bool
     @_spi(Internal) @objc deinit
@@ -4838,6 +5001,22 @@ extension RevenueCat::Purchases {
   }
   @objc public static var platformInfo: RevenueCat::Purchases.RevenueCat::PlatformInfo?
 }
+@_spi(Internal) public struct PresentationContext : Swift::Sendable {
+  @_spi(Internal) public init(scene: UIKit::UIScene)
+  @_spi(Internal) public init(scene: UIKit::UIScene, allowsDefaultPresentationFallback: Swift::Bool)
+  @_spi(Internal) public init?(window: UIKit::UIWindow)
+  @_spi(Internal) public init?(window: UIKit::UIWindow, allowsDefaultPresentationFallback: Swift::Bool)
+  @_spi(Internal) public var windowScene: UIKit::UIWindowScene? {
+    @_spi(Internal) get
+  }
+  @_spi(Internal) @available(macCatalyst 13.1, *)
+  @available(macOS, unavailable)
+  @available(watchOS, unavailable)
+  @available(watchOSApplicationExtension, unavailable)
+  @_Concurrency::MainActor public var presentationViewController: UIKit::UIViewController? {
+    @_spi(Internal) get
+  }
+}
 @_hasMissingDesignatedInitializers @objc(RCProductPaidPrice) final public class ProductPaidPrice : ObjectiveC::NSObject, Swift::Sendable {
   @objc final public let currency: Swift::String
   @objc final public let amount: Swift::Double
@@ -4927,6 +5106,7 @@ extension RevenueCat::PurchaseOwnershipType : Swift::Encodable {
     @objc public init(package: RevenueCat::Package)
     @objc public init(product: RevenueCat::StoreProduct)
     @objc public func with(promotionalOffer: RevenueCat::PromotionalOffer) -> Self
+    @_spi(Internal) public func with(presentationContext: RevenueCat::PresentationContext) -> Self
     @objc public func with(quantity: Swift::Int) -> Self
     @available(iOS 17.0, macCatalyst 17.0, tvOS 17.0, visionOS 1.0, *)
     public func with(confirmInScene: UIKit::UIScene) -> Self
@@ -4934,6 +5114,10 @@ extension RevenueCat::PurchaseOwnershipType : Swift::Encodable {
     @objc public func with(winBackOffer: RevenueCat::WinBackOffer) -> Self
     @available(iOS 15.0, macOS 15.4, tvOS 18.4, watchOS 11.4, visionOS 2.4, *)
     @objc public func with(introductoryOfferEligibilityJWS: Swift::String) -> Self
+    @_spi(Experimental) @available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *)
+    @objc public func with(seats: Swift::Int) -> Self
+    @_spi(Experimental) @available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *)
+    @objc public func with(suppressStoreMultiSeatInvitationSheet: Swift::Bool) -> Self
     @objc public func build() -> RevenueCat::PurchaseParams
     @objc deinit
   }
@@ -5029,10 +5213,15 @@ extension RevenueCat::Purchases {
     @objc get
   }
   @_spi(Internal) final public func workflow(forOfferingIdentifier offeringID: Swift::String) async throws -> RevenueCat::WorkflowDataResult
+  @_spi(Internal) final public func workflowPreview(workflowID: Swift::String, token: Swift::String, selection: [Swift::String : Swift::String]) async throws -> RevenueCat::WorkflowDataResult
   @_spi(Internal) final public func workflow(forWorkflowIdentifier workflowID: Swift::String) async throws -> RevenueCat::WorkflowDataResult
   @_spi(Internal) final public func cachedWorkflow(forOfferingIdentifier offeringID: Swift::String) -> RevenueCat::WorkflowDataResult?
-  @_spi(Internal) final public func resolveBranch(_ branch: RevenueCat::WorkflowBranch) async -> RevenueCat::WorkflowStepID
-  @_spi(Internal) final public func resolveCheckpoint(identifier: Swift::String, params: RevenueCat::CheckpointParams) async throws -> RevenueCat::CheckpointResolution
+  @_spi(Internal) final public func resolveBranch(_ branch: RevenueCat::WorkflowBranch, entryCheckpointIdentifier: Swift::String?, customVariables: [Swift::String : RevenueCat::CheckpointValue]) async -> RevenueCat::WorkflowStepID
+  @_spi(Internal) final public func resolveCheckpoint(identifier: Swift::String, params: RevenueCat::CheckpointParams, traceID: Swift::String) async throws -> RevenueCat::CheckpointResolution
+  @_spi(Internal) final public var lastStandardCheckpointBackgroundDate: Foundation::Date? {
+    @_spi(Internal) get
+    @_spi(Internal) set
+  }
 }
 extension RevenueCat::Purchases {
   @_spi(Internal) @objc final public var authentication: RevenueCat::Authentication {
@@ -5057,6 +5246,9 @@ extension RevenueCat::Purchases {
   @objc final public func getCustomerInfo(fetchPolicy: RevenueCat::CacheFetchPolicy, completion: @escaping (RevenueCat::CustomerInfo?, RevenueCat::PublicError?) -> Swift::Void)
   @objc final public func customerInfo() async throws -> RevenueCat::CustomerInfo
   @objc final public func customerInfo(fetchPolicy: RevenueCat::CacheFetchPolicy) async throws -> RevenueCat::CustomerInfo
+  @_spi(Internal) final public var cachedProductEntitlementMapping: [Swift::String : [Swift::String]]? {
+    @_spi(Internal) get
+  }
   @objc final public var cachedCustomerInfo: RevenueCat::CustomerInfo? {
     @objc get
   }
@@ -5218,6 +5410,7 @@ extension RevenueCat::Purchases {
   @_spi(Internal) final public func cachePurchaseData(presentedOfferingContext: RevenueCat::PresentedOfferingContext, paywallEvent: RevenueCat::PaywallEvent?, productIdentifier: Swift::String)
   @_spi(Internal) final public func clearCachedPurchaseData(productIdentifier: Swift::String)
   @_spi(Internal) final public func purchase(package: RevenueCat::Package, promotionalOffer: RevenueCat::PromotionalOffer?, paywallEvent: RevenueCat::PaywallEvent?) async throws -> RevenueCat::PurchaseResultData
+  @_spi(Internal) final public func purchase(package: RevenueCat::Package, promotionalOffer: RevenueCat::PromotionalOffer?, paywallEvent: RevenueCat::PaywallEvent?, presentationContext: RevenueCat::PresentationContext?) async throws -> RevenueCat::PurchaseResultData
   @_spi(Internal) final public var apiKey: Swift::String {
     @_spi(Internal) get
   }
@@ -5242,6 +5435,42 @@ extension RevenueCat::Purchases {
   @objc final public func trackCustomPaywallImpression(_ params: RevenueCat::CustomPaywallImpressionParams)
   @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
   @objc final public func trackCustomPaywallImpression()
+}
+extension RevenueCat::Purchases {
+  @_spi(Experimental) @available(iOS 27.3, macOS 27.3, *)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(multiSeatDataSharingConsentEligibilityForStoreProduct:completion:) final public func multiSeatDataSharingConsentEligibility(for storeProduct: RevenueCat::StoreProduct) async throws -> RevenueCat::MultiSeatDataSharingConsentEligibility
+  @_spi(Experimental) @available(iOS 27.3, macOS 27.3, *)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(multiSeatDataSharingConsentEligibilityForPackage:completion:) final public func multiSeatDataSharingConsentEligibility(for package: RevenueCat::Package) async throws -> RevenueCat::MultiSeatDataSharingConsentEligibility
+  @_spi(Experimental) @available(iOS 27.3, *)
+  @available(macOS, unavailable)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(presentMultiSeatInvitationSheetForStoreProduct:fromViewController:completion:) final public func presentMultiSeatInvitationSheet(for storeProduct: RevenueCat::StoreProduct, from viewController: UIKit::UIViewController) async throws
+  @_spi(Experimental) @available(iOS 27.3, *)
+  @available(macOS, unavailable)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(presentMultiSeatInvitationSheetForPackage:fromViewController:completion:) final public func presentMultiSeatInvitationSheet(for package: RevenueCat::Package, from viewController: UIKit::UIViewController) async throws
+  @_spi(Experimental) @available(iOS 27.3, *)
+  @available(macOS, unavailable)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(presentMultiSeatDataSharingConsentSheetForStoreProduct:fromViewController:completion:) final public func presentMultiSeatDataSharingConsentSheet(for storeProduct: RevenueCat::StoreProduct, from viewController: UIKit::UIViewController) async throws
+  @_spi(Experimental) @available(iOS 27.3, *)
+  @available(macOS, unavailable)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(presentMultiSeatDataSharingConsentSheetForPackage:fromViewController:completion:) final public func presentMultiSeatDataSharingConsentSheet(for package: RevenueCat::Package, from viewController: UIKit::UIViewController) async throws
 }
 @available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
 extension RevenueCat::Purchases {
@@ -5437,6 +5666,40 @@ extension RevenueCat::PurchasesReceiptParser : @unchecked Swift::Sendable {
   @available(watchOS, unavailable)
   @available(tvOS, unavailable)
   func showManageSubscriptions() async throws
+  @_spi(Experimental) @available(iOS 27.3, macOS 27.3, *)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(multiSeatDataSharingConsentEligibilityForStoreProduct:completion:) func multiSeatDataSharingConsentEligibility(for storeProduct: RevenueCat::StoreProduct) async throws -> RevenueCat::MultiSeatDataSharingConsentEligibility
+  @_spi(Experimental) @available(iOS 27.3, macOS 27.3, *)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(multiSeatDataSharingConsentEligibilityForPackage:completion:) func multiSeatDataSharingConsentEligibility(for package: RevenueCat::Package) async throws -> RevenueCat::MultiSeatDataSharingConsentEligibility
+  @_spi(Experimental) @available(iOS 27.3, *)
+  @available(macOS, unavailable)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(presentMultiSeatInvitationSheetForStoreProduct:fromViewController:completion:) func presentMultiSeatInvitationSheet(for storeProduct: RevenueCat::StoreProduct, from viewController: UIKit::UIViewController) async throws
+  @_spi(Experimental) @available(iOS 27.3, *)
+  @available(macOS, unavailable)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(presentMultiSeatInvitationSheetForPackage:fromViewController:completion:) func presentMultiSeatInvitationSheet(for package: RevenueCat::Package, from viewController: UIKit::UIViewController) async throws
+  @_spi(Experimental) @available(iOS 27.3, *)
+  @available(macOS, unavailable)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(presentMultiSeatDataSharingConsentSheetForStoreProduct:fromViewController:completion:) func presentMultiSeatDataSharingConsentSheet(for storeProduct: RevenueCat::StoreProduct, from viewController: UIKit::UIViewController) async throws
+  @_spi(Experimental) @available(iOS 27.3, *)
+  @available(macOS, unavailable)
+  @available(watchOS, unavailable)
+  @available(tvOS, unavailable)
+  @available(visionOS, unavailable)
+  @objc(presentMultiSeatDataSharingConsentSheetForPackage:fromViewController:completion:) func presentMultiSeatDataSharingConsentSheet(for package: RevenueCat::Package, from viewController: UIKit::UIViewController) async throws
   @objc var attribution: RevenueCat::Attribution { get }
   @objc func syncAttributesAndOfferingsIfNeeded(completion: @escaping (RevenueCat::Offerings?, RevenueCat::PublicError?) -> Swift::Void)
   @objc @available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.2, *)
@@ -5549,12 +5812,21 @@ extension RevenueCat::PurchasesReceiptParser.RevenueCat::Error : Foundation::Loc
     get
   }
 }
+@_spi(Internal) public struct ResolvedAdStep : Swift::Equatable, Swift::Sendable {
+  @_spi(Internal) public let adIdentifier: Swift::String
+  @_spi(Internal) public let mediator: RevenueCat::MediatorName
+  @_spi(Internal) public let adFormat: RevenueCat::AdFormat
+  @_spi(Internal) public let rewardVerificationEnabled: Swift::Bool
+  @_spi(Internal) public init(adIdentifier: Swift::String, mediator: RevenueCat::MediatorName, adFormat: RevenueCat::AdFormat, rewardVerificationEnabled: Swift::Bool)
+  @_spi(Internal) public static func == (a: RevenueCat::ResolvedAdStep, b: RevenueCat::ResolvedAdStep) -> Swift::Bool
+}
 @_spi(Internal) @_hasMissingDesignatedInitializers final public class ResolvedCheckpointWorkflow : @unchecked Swift::Sendable {
   @_spi(Internal) final public let workflow: RevenueCat::PublishedWorkflow
   @_spi(Internal) final public let uiConfig: RevenueCat::UIConfig
   @_spi(Internal) final public let offerings: RevenueCat::Offerings
   @_spi(Internal) final public let workflowBlobRef: Swift::String?
   @_spi(Internal) final public let traceId: Swift::String
+  @_spi(Internal) final public func confirmPresentation()
   @_spi(Internal) @objc deinit
 }
 @objc(RCRevocationReason) final public class RevocationReason : ObjectiveC::NSObject, Swift::RawRepresentable, Swift::Sendable {
@@ -5780,6 +6052,14 @@ public typealias SK2Product = StoreKit::Product
   @available(iOS 26.4, tvOS 26.4, watchOS 26.4, macOS 26.4, visionOS 26.4, *)
   @objc final public var installmentsInfo: RevenueCat::InstallmentsInfo? {
     @objc get
+  }
+  @_spi(Experimental) @available(iOS 27.3, macOS 27.3, tvOS 27.3, watchOS 27.3, visionOS 27.3, *)
+  @objc final public var multiSeatTieredPricing: RevenueCat::MultiSeatTieredPricing? {
+    @_spi(Experimental) @objc get
+  }
+  @_spi(Experimental) @available(iOS 27.3, macOS 27.3, tvOS 27.3, watchOS 27.3, visionOS 27.3, *)
+  @objc final public var supportsMultiSeatPurchase: Swift::Bool {
+    @_spi(Experimental) @objc get
   }
   @_spi(Internal) final public var id: Swift::String {
     @_spi(Internal) get
@@ -6128,6 +6408,12 @@ extension RevenueCat::SubscriptionPeriod : Swift::Sendable {
 extension RevenueCat::SubscriptionPeriod {
   final public func numberOfUnitsAs(unit: RevenueCat::SubscriptionPeriod.RevenueCat::Unit) -> Foundation::Decimal
 }
+extension RevenueCat::SubscriptionPeriod {
+  @_spi(Internal) final public func pricePerDay(withTotalPrice price: Foundation::Decimal, fractionDigits: Swift::Int) -> Foundation::Decimal
+  @_spi(Internal) final public func pricePerWeek(withTotalPrice price: Foundation::Decimal, fractionDigits: Swift::Int) -> Foundation::Decimal
+  @_spi(Internal) final public func pricePerMonth(withTotalPrice price: Foundation::Decimal, fractionDigits: Swift::Int) -> Foundation::Decimal
+  @_spi(Internal) final public func pricePerYear(withTotalPrice price: Foundation::Decimal, fractionDigits: Swift::Int) -> Foundation::Decimal
+}
 extension RevenueCat::SubscriptionPeriod.RevenueCat::Unit : Swift::CustomDebugStringConvertible {
   public var debugDescription: Swift::String {
     get
@@ -6309,6 +6595,26 @@ extension RevenueCat::VerificationResult : Swift::CustomDebugStringConvertible {
     get
   }
 }
+@available(iOS 27.3, macOS 27.3, *)
+@available(tvOS, unavailable)
+@available(watchOS, unavailable)
+@available(visionOS, unavailable)
+extension SwiftUICore::View {
+  @_spi(Experimental) @_Concurrency::MainActor @preconcurrency public func multiSeatDataSharingConsentSheet(storeProduct: SwiftUICore::Binding<RevenueCat::StoreProduct?>, onCompletion: @escaping @_Concurrency::MainActor (Swift::Result<Swift::Void, RevenueCat::PublicError>) -> Swift::Void = { _ in }) -> some SwiftUICore::View
+  
+  @_spi(Experimental) @_Concurrency::MainActor @preconcurrency public func multiSeatDataSharingConsentSheet(package: SwiftUICore::Binding<RevenueCat::Package?>, onCompletion: @escaping @_Concurrency::MainActor (Swift::Result<Swift::Void, RevenueCat::PublicError>) -> Swift::Void = { _ in }) -> some SwiftUICore::View
+  
+}
+@available(iOS 27.3, macOS 27.3, *)
+@available(tvOS, unavailable)
+@available(watchOS, unavailable)
+@available(visionOS, unavailable)
+extension SwiftUICore::View {
+  @_spi(Experimental) @_Concurrency::MainActor @preconcurrency public func multiSeatInvitationSheet(storeProduct: SwiftUICore::Binding<RevenueCat::StoreProduct?>, onCompletion: @escaping @_Concurrency::MainActor (Swift::Result<Swift::Void, RevenueCat::PublicError>) -> Swift::Void = { _ in }) -> some SwiftUICore::View
+  
+  @_spi(Experimental) @_Concurrency::MainActor @preconcurrency public func multiSeatInvitationSheet(package: SwiftUICore::Binding<RevenueCat::Package?>, onCompletion: @escaping @_Concurrency::MainActor (Swift::Result<Swift::Void, RevenueCat::PublicError>) -> Swift::Void = { _ in }) -> some SwiftUICore::View
+  
+}
 @objc(RCVirtualCurrencies) final public class VirtualCurrencies : ObjectiveC::NSObject, Swift::Codable {
   @objc final public let all: [Swift::String : RevenueCat::VirtualCurrency]
   @_spi(Internal) public init(virtualCurrencies: [Swift::String : RevenueCat::VirtualCurrency])
@@ -6423,8 +6729,10 @@ public enum WebPurchaseRedemptionResult : Swift::Sendable {
     @_spi(Internal) public var localeIdentifier: Swift::String
     @_spi(Internal) public var traceId: Swift::String?
     @_spi(Internal) public var workflowType: Swift::String?
+    @_spi(Internal) public var workflowName: Swift::String?
     @_spi(Internal) public var stepType: Swift::String?
     @_spi(Internal) public var screenType: [Swift::String]
+    @_spi(Internal) public var screenName: Swift::String?
     @_spi(Internal) public var fromStepId: Swift::String?
     @_spi(Internal) public var toStepId: Swift::String?
     @_spi(Internal) public var entryReason: Swift::String?
@@ -6433,7 +6741,7 @@ public enum WebPurchaseRedemptionResult : Swift::Sendable {
     @_spi(Internal) public var workflowBlobRef: Swift::String?
     @_spi(Internal) public var fallbackOriginalStepId: Swift::String?
     @_spi(Internal) public var experiment: RevenueCat::WorkflowEvent.RevenueCat::ExperimentData?
-    @_spi(Internal) public init(workflowId: Swift::String, stepId: Swift::String, localeIdentifier: Swift::String = Locale.current.identifier, traceId: Swift::String? = nil, workflowType: Swift::String? = nil, stepType: Swift::String? = nil, screenType: [Swift::String] = [], fromStepId: Swift::String? = nil, toStepId: Swift::String? = nil, entryReason: Swift::String? = nil, isFirstStep: Swift::Bool? = nil, isLastStep: Swift::Bool? = nil, workflowBlobRef: Swift::String? = nil, fallbackOriginalStepId: Swift::String? = nil, experiment: RevenueCat::WorkflowEvent.RevenueCat::ExperimentData? = nil)
+    @_spi(Internal) public init(workflowId: Swift::String, stepId: Swift::String, localeIdentifier: Swift::String = Locale.current.identifier, traceId: Swift::String? = nil, workflowType: Swift::String? = nil, workflowName: Swift::String? = nil, stepType: Swift::String? = nil, screenType: [Swift::String] = [], screenName: Swift::String? = nil, fromStepId: Swift::String? = nil, toStepId: Swift::String? = nil, entryReason: Swift::String? = nil, isFirstStep: Swift::Bool? = nil, isLastStep: Swift::Bool? = nil, workflowBlobRef: Swift::String? = nil, fallbackOriginalStepId: Swift::String? = nil, experiment: RevenueCat::WorkflowEvent.RevenueCat::ExperimentData? = nil)
   }
 }
 @_spi(Internal) extension RevenueCat::WorkflowEvent {
@@ -6471,7 +6779,20 @@ public enum WebPurchaseRedemptionResult : Swift::Sendable {
   @_spi(Internal) public func encode(to encoder: any Swift::Encoder) throws
   @_spi(Internal) public init(from decoder: any Swift::Decoder) throws
 }
+@_spi(Internal) extension RevenueCat::WorkflowEvent {
+  @_spi(Internal) public enum EntryReason : Swift::String {
+    @_spi(Internal) case start
+    @_spi(Internal) case forward
+    @_spi(Internal) case back
+    @_spi(Internal) public init?(rawValue: Swift::String)
+    @_spi(Internal) public typealias RawValue = Swift::String
+    @_spi(Internal) public var rawValue: Swift::String {
+      @_spi(Internal) get
+    }
+  }
+}
 @_spi(Internal) extension RevenueCat::PublishedWorkflow {
+  @_spi(Internal) public func startingPreview(at stepID: Swift::String?) -> RevenueCat::PublishedWorkflow
   @_spi(Internal) public func offeringIdentifier(for step: RevenueCat::WorkflowStep) -> Swift::String?
 }
 extension Swift::Error {
@@ -6510,6 +6831,9 @@ extension Swift::Error {
     @_spi(Internal) get
   }
   @_spi(Internal) public var isOfferingStep: Swift::Bool {
+    @_spi(Internal) get
+  }
+  @_spi(Internal) public var gating: RevenueCat::WorkflowStepGating? {
     @_spi(Internal) get
   }
   @_spi(Internal) public var stepScreenType: [Swift::String]? {
@@ -6556,6 +6880,7 @@ extension Swift::Error {
 }
 @_spi(Internal) public struct PublishedWorkflow {
   @_spi(Internal) public let id: Swift::String
+  @_spi(Internal) public let displayName: Swift::String
   @_spi(Internal) public let initialStepId: Swift::String
   @_spi(Internal) public let initialTrigger: RevenueCat::WorkflowTriggerAction?
   @_spi(Internal) public let singleStepFallbackId: Swift::String?
@@ -6594,6 +6919,15 @@ extension Swift::Error {
   @_spi(Internal) public static func == (a: RevenueCat::WorkflowDataResult, b: RevenueCat::WorkflowDataResult) -> Swift::Bool
   @_spi(Internal) public init(from decoder: any Swift::Decoder) throws
 }
+@_spi(Internal) extension RevenueCat::WorkflowStep {
+  @_spi(Internal) public func experimentData(workflowBlobRef: Swift::String?) -> RevenueCat::WorkflowEvent.RevenueCat::ExperimentData?
+}
+@_spi(Internal) public enum WorkflowStepGating : Swift::Equatable, Swift::Sendable {
+  @_spi(Internal) case soft
+  @_spi(Internal) case hard(entitlementIdentifiers: Swift::Set<Swift::String>)
+  @_spi(Internal) case invalid
+  @_spi(Internal) public static func == (a: RevenueCat::WorkflowStepGating, b: RevenueCat::WorkflowStepGating) -> Swift::Bool
+}
 @_spi(Internal) public enum WorkflowTriggerAction : Swift::Equatable, Swift::Sendable {
   @_spi(Internal) case step(stepId: Swift::String)
   @_spi(Internal) case branch(RevenueCat::WorkflowBranch)
@@ -6618,6 +6952,11 @@ extension RevenueCat::RefundRequestStatus : Swift::RawRepresentable {}
 extension RevenueCat::CacheFetchPolicy : Swift::Equatable {}
 extension RevenueCat::CacheFetchPolicy : Swift::Hashable {}
 extension RevenueCat::CacheFetchPolicy : Swift::RawRepresentable {}
+@_spi(Internal) extension RevenueCat::CheckpointType : Swift::Hashable {}
+@_spi(Internal) extension RevenueCat::CheckpointType : Swift::RawRepresentable {}
+@_spi(Internal) extension RevenueCat::StandardCheckpointIdentifier : Swift::Equatable {}
+@_spi(Internal) extension RevenueCat::StandardCheckpointIdentifier : Swift::Hashable {}
+@_spi(Internal) extension RevenueCat::StandardCheckpointIdentifier : Swift::RawRepresentable {}
 @_spi(Internal) extension RevenueCat::CheckpointResolutionReason : Swift::Equatable {}
 @_spi(Internal) extension RevenueCat::CheckpointResolutionReason : Swift::Hashable {}
 extension RevenueCat::Checksum.RevenueCat::Algorithm : Swift::Equatable {}
@@ -6695,6 +7034,7 @@ extension RevenueCat::PaywallColor.RevenueCat::ColorScheme : Swift::BitwiseCopya
 @_spi(Internal) extension RevenueCat::PaywallComponent.RevenueCat::FontSize : Swift::RawRepresentable {}
 @_spi(Internal) extension RevenueCat::PaywallComponent.RevenueCat::FitMode : Swift::RawRepresentable {}
 @_spi(Internal) extension RevenueCat::PaywallComponent.RevenueCat::BadgeStyle : Swift::RawRepresentable {}
+@_spi(Internal) extension RevenueCat::PaywallComponent.RevenueCat::GlassEffect.RevenueCat::Style : Swift::RawRepresentable {}
 @_spi(Internal) extension RevenueCat::PaywallComponent.RevenueCat::CountdownComponent.RevenueCat::CountFrom : Swift::RawRepresentable {}
 @_spi(Internal) extension RevenueCat::ExitOfferType : Swift::Equatable {}
 @_spi(Internal) extension RevenueCat::ExitOfferType : Swift::Hashable {}
@@ -6705,6 +7045,7 @@ extension RevenueCat::PaywallColor.RevenueCat::ColorScheme : Swift::BitwiseCopya
 @_spi(Internal) extension RevenueCat::PaywallSource : Swift::Hashable {}
 @_spi(Internal) extension RevenueCat::PaywallSource : Swift::RawRepresentable {}
 @_spi(Internal) extension RevenueCat::PaywallComponent.RevenueCat::StackComponent.RevenueCat::Overflow : Swift::RawRepresentable {}
+@_spi(Internal) extension RevenueCat::PaywallComponent.RevenueCat::StickyFooterComponent.RevenueCat::Layout : Swift::RawRepresentable {}
 @_spi(Internal) extension RevenueCat::PaywallComponent.RevenueCat::TabsComponent.RevenueCat::TabControl.RevenueCat::TabControlType : Swift::RawRepresentable {}
 @_spi(Internal) extension RevenueCat::PaywallComponent.RevenueCat::TimelineComponent.RevenueCat::IconAlignment : Swift::RawRepresentable {}
 @_spi(Internal) extension RevenueCat::PaywallComponent.RevenueCat::DisplacementStrategy : Swift::RawRepresentable {}
@@ -6733,5 +7074,8 @@ extension RevenueCat::SubscriptionPeriod.RevenueCat::Unit : Swift::RawRepresenta
 @_spi(Internal) extension RevenueCat::UIConfig.RevenueCat::FontInfo.RevenueCat::FontInfoType : Swift::Equatable {}
 @_spi(Internal) extension RevenueCat::UIConfig.RevenueCat::FontInfo.RevenueCat::FontInfoType : Swift::Hashable {}
 @_spi(Internal) extension RevenueCat::UIConfig.RevenueCat::FontInfo.RevenueCat::FontInfoType : Swift::RawRepresentable {}
+@_spi(Internal) extension RevenueCat::WorkflowEvent.RevenueCat::EntryReason : Swift::Equatable {}
+@_spi(Internal) extension RevenueCat::WorkflowEvent.RevenueCat::EntryReason : Swift::Hashable {}
+@_spi(Internal) extension RevenueCat::WorkflowEvent.RevenueCat::EntryReason : Swift::RawRepresentable {}
 @_spi(Internal) extension RevenueCat::WorkflowTriggerType : Swift::Hashable {}
 @_spi(Internal) extension RevenueCat::WorkflowTriggerType : Swift::RawRepresentable {}

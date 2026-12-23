@@ -37,6 +37,28 @@ public class RevenueCatService : IRevenueCatService
         return tcs.Task;
     }
 
+    public Task<IReadOnlyList<string>> GetOfferingIdsAsync()
+    {
+        var tcs = new TaskCompletionSource<IReadOnlyList<string>>();
+
+        _logger.LogInformation("Fetching offerings…");
+        Purchases.SharedInstance.GetOfferings(new OfferingsCallback(
+            onReceived: offerings => tcs.TrySetResult(offerings.All.Keys.ToList()),
+            onError: error =>
+            {
+                _logger.LogError("Failed to fetch offerings: {Code} {Error}", error.Code, error.Message);
+                tcs.TrySetResult([]);
+            }));
+        return tcs.Task;
+    }
+
+    private sealed class OfferingsCallback(Action<Offerings> onReceived, Action<PurchasesError> onError)
+        : Java.Lang.Object, IReceiveOfferingsCallback
+    {
+        public void OnReceived(Offerings offerings) => onReceived(offerings);
+        public void OnError(PurchasesError error) => onError(error);
+    }
+
     private sealed class CustomerInfoCallback : Java.Lang.Object, IReceiveCustomerInfoCallback
     {
         private readonly Action<CustomerInfo> _onReceived;

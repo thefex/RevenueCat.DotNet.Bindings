@@ -6,10 +6,14 @@ Follow these steps whenever a new version of RevenueCat is released and you need
 
 ## Prerequisites
 
-- Xcode installed
+- Xcode installed, in the version the .NET iOS workload expects (Xcode 27.3 for workload set 11.0.101.2). If
+  `xcode-select` points at another one, set `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` for the
+  commands below instead of switching it globally. The Xcode version also matters for the API: RevenueCat compiles
+  the newest StoreKit features only when the SDK has them.
 - CocoaPods installed (`sudo gem install cocoapods`)
-- Objective Sharpie installed (`sharpie` available in PATH)
-- .NET SDK with iOS workload installed (`dotnet workload install ios`)
+- Objective Sharpie installed (`dotnet tool install -g dotnet-sharpie`, available as `sharpie`). If its runtime is
+  missing, run it with `DOTNET_ROLL_FORWARD=Major`.
+- .NET 11 SDK with iOS workload installed (`dotnet workload install ios`)
 
 ---
 
@@ -21,15 +25,21 @@ Create a temporary working directory outside the repo, then set up a minimal Xco
 mkdir -p ~/tmp/rcbuild && cd ~/tmp/rcbuild
 ```
 
-Create a blank Xcode project named `revenuecatbindings` (single-view iOS app target), then add a `Podfile` in the same folder:
+Create a blank Xcode project named `revenuecatbindings` (single-view iOS app target), then add a `Podfile` in the same folder.
+
+> RevenueCat stopped publishing to CocoaPods trunk (last version there: 5.99.2), so a plain `pod 'RevenueCat'`
+> silently installs an old SDK. The podspecs are still maintained in the repo: install from the git tag.
 
 ```ruby
 platform :ios, '16.0'
 use_frameworks!
 
+RC_VERSION = 'NEW_VERSION'
+RC_GIT = 'https://github.com/RevenueCat/purchases-ios.git'
+
 target 'revenuecatbindings' do
-  pod 'RevenueCat'
-  pod 'RevenueCatUI'
+  pod 'RevenueCat', :git => RC_GIT, :tag => RC_VERSION
+  pod 'RevenueCatUI', :git => RC_GIT, :tag => RC_VERSION
 end
 
 # Xcode 27+ only supports deployment targets 15.0+, but the RevenueCat podspecs
@@ -135,8 +145,8 @@ xcodebuild -create-xcframework \
 
 ```bash
 xcodebuild -create-xcframework \
-  -framework temporary-release/Build/Products/Release-iphoneos/RevenueCat.framework \
-  -framework temporary-release-sim/Build/Products/Release-iphonesimulator/RevenueCat.framework \
+  -framework temporary-release/Build/Products/Release-iphoneos/RevenueCat/RevenueCat.framework \
+  -framework temporary-release-sim/Build/Products/Release-iphonesimulator/RevenueCat/RevenueCat.framework \
   -output RevenueCat.xcframework
 ```
 
@@ -144,8 +154,8 @@ xcodebuild -create-xcframework \
 
 ```bash
 xcodebuild -create-xcframework \
-  -framework temporary-debug/Build/Products/Debug-iphoneos/RevenueCatUI.framework \
-  -framework temporary-debug-sim/Build/Products/Debug-iphonesimulator/RevenueCatUI.framework \
+  -framework temporary-debug/Build/Products/Debug-iphoneos/RevenueCatUI/RevenueCatUI.framework \
+  -framework temporary-debug-sim/Build/Products/Debug-iphonesimulator/RevenueCatUI/RevenueCatUI.framework \
   -output RevenueCatUI-debug.xcframework
 ```
 
@@ -153,8 +163,8 @@ xcodebuild -create-xcframework \
 
 ```bash
 xcodebuild -create-xcframework \
-  -framework temporary-release/Build/Products/Release-iphoneos/RevenueCatUI.framework \
-  -framework temporary-release-sim/Build/Products/Release-iphonesimulator/RevenueCatUI.framework \
+  -framework temporary-release/Build/Products/Release-iphoneos/RevenueCatUI/RevenueCatUI.framework \
+  -framework temporary-release-sim/Build/Products/Release-iphonesimulator/RevenueCatUI/RevenueCatUI.framework \
   -output RevenueCatUI.xcframework
 ```
 
@@ -215,13 +225,17 @@ sharpie bind \
 
 ### 6b — Diff against the previous generated files
 
+> sharpie 26.4 names its output `ApiDefinition.cs`; the snapshot keeps the older `ApiDefinitions.cs` name.
+> Most of the diff is renumbered `_Swift_NNNN` names; normalise them first (`sed -E 's/Swift_[0-9]+/Swift_N/g'`).
+> sharpie drops the nullability of properties followed by `SWIFT_AVAILABILITY(...)`: check those in the header.
+
 The `generated/` folder in the repo contains the sharpie output from the **previous** release. Diff the freshly generated files against it to understand exactly what changed:
 
 ```bash
-diff $REPO/generated/RevenueCat/ApiDefinitions.cs  RevenueCat-bindings-new/ApiDefinitions.cs
+diff $REPO/generated/RevenueCat/ApiDefinitions.cs  RevenueCat-bindings-new/ApiDefinition.cs
 diff $REPO/generated/RevenueCat/StructsAndEnums.cs RevenueCat-bindings-new/StructsAndEnums.cs
 
-diff $REPO/generated/RevenueCatUI/ApiDefinitions.cs RevenueCatUI-bindings-new/ApiDefinitions.cs
+diff $REPO/generated/RevenueCatUI/ApiDefinitions.cs RevenueCatUI-bindings-new/ApiDefinition.cs
 ```
 
 Look for:
@@ -249,9 +263,9 @@ RevenueCatUI/StructsAndEnums.cs   ← merge new/changed enums and structs
 Once the merge is done, update the `generated/` folder so it reflects the current release for future diffs:
 
 ```bash
-cp RevenueCat-bindings-new/ApiDefinitions.cs  $REPO/generated/RevenueCat/ApiDefinitions.cs
+cp RevenueCat-bindings-new/ApiDefinition.cs  $REPO/generated/RevenueCat/ApiDefinitions.cs
 cp RevenueCat-bindings-new/StructsAndEnums.cs $REPO/generated/RevenueCat/StructsAndEnums.cs
-cp RevenueCatUI-bindings-new/ApiDefinitions.cs $REPO/generated/RevenueCatUI/ApiDefinitions.cs
+cp RevenueCatUI-bindings-new/ApiDefinition.cs $REPO/generated/RevenueCatUI/ApiDefinitions.cs
 ```
 
 ---
@@ -377,6 +391,18 @@ void LogInWithCompletionHandler (string appUserID, Action<RCCustomerInfo, bool, 
 | Nested `Action<Action<T1,T2,...>>` | Define custom delegate + replace (see 7f above) |
 | Two merged methods have the same C# signature | Rename the second one (see 7g above) |
 
+### 7h — Bind `RCPurchases.delegate` as `Weak`
+
+`RevenueCat-Swift.h` declares `delegate` on `RCPurchases` and `RCPurchasesType` as `strong`, but the SDK keeps only a weak reference behind it (`private weak var privateDelegate` in `Purchases.swift`). With `ArgumentSemantic.Strong` the generated wrapper does not hold the managed delegate either, so the garbage collector frees it and the app can crash. Change both occurrences:
+
+```csharp
+[NullAllowed, Export ("delegate", ArgumentSemantic.Weak)]
+NSObject WeakDelegate { get; set; }
+```
+
+After building, check that `RCPurchases.g.cs` contains `__mt_WeakDelegate_var`. The raw snapshot in `generated/` keeps `Strong`, so this has to be reapplied after each regeneration.
+
+
 ---
 
 ## Step 8 — Update version numbers in csproj files
@@ -411,6 +437,26 @@ dotnet build RevenueCatUI/RevenueCatUI.csproj -c Debug
 ```
 
 NuGet packages will be output to `RevenueCat/bin/Release/` and `RevenueCatUI/bin/Release/`.
+
+---
+
+## Step 10 — Prove that the packages link
+
+A binding project compiles even when a class it binds does not exist in the native framework (5.84.0 shipped with an
+undefined `_OBJC_CLASS_$_RCRevocationReason`). Two checks catch that:
+
+```bash
+# 1. Every bound class must be in this list. Swift classes without an explicit @objc name are exported mangled
+#    (e.g. _TtC10RevenueCat22PurchasesReceiptParser) and need [BaseType (..., Name = "_TtC...")].
+nm -gU RevenueCat/RevenueCat.xcframework/ios-arm64/RevenueCat.framework/RevenueCat | grep '_OBJC_CLASS_'
+
+# 2. Build the sample untrimmed, so that every bound class is referenced by the app binary.
+dotnet build Sample/Sample.iOS/Sample.iOS.csproj -c Debug -p:MtouchLink=None
+dotnet build Sample/Sample.iOS/Sample.iOS.csproj -c Release -r ios-arm64 -p:MtouchLink=None -p:EnableCodeSigning=false
+```
+
+NuGet caches packages by version: after rebuilding a package with an unchanged version, delete that version's folder
+under `~/.nuget/packages/revenuecat.dotnet.bindings/` (and `revenuecatui.dotnet.bindings/`) before building the sample.
 
 ---
 

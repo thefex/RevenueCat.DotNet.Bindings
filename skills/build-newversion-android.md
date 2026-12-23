@@ -6,7 +6,9 @@ Follow these steps whenever a new version of RevenueCat is released and you need
 
 ## Prerequisites
 
-- .NET SDK with Android workload installed (`dotnet workload install android`)
+- .NET 11 SDK with Android workload installed (`dotnet workload install android`)
+- JDK 21 or newer (otherwise the build stops with XA0031). Android Studio bundles one:
+  `-p:JavaSdkDirectory="<Android Studio.app>/Contents/jbr/Contents/Home"`
 - Android SDK installed (via Android Studio or command-line tools)
 
 ---
@@ -24,18 +26,14 @@ Note the version string (e.g. `10.5.0`). Both artifacts are always released toge
 
 ## Step 2 — Update the version in the binding project files
 
-Update `<Version>` and `AndroidMavenLibrary Version=` in both `.csproj` files. Also update the AAR filename in `RevenueCatUI.Android/libs/`.
+Update `<Version>` (Release and the Debug `-rc1` one) and `AndroidMavenLibrary Version=` in both `.csproj` files, plus the `JavaArtifact` version on the `ProjectReference` in `RevenueCatUI.Android.csproj`. The AARs come from Maven Central during the build.
+
+`RevenueCatUI.Android/libs/` only holds AARs that have no NuGet package and are not on Maven Central. When the `Xamarin.AndroidX.Compose.*` packages are bumped, replace `ui-text-google-fonts` with the same Compose version:
 
 ```bash
-# Download the new purchases-ui AAR into libs/
 cd RevenueCatUI.Android/libs
-curl -O "https://repo1.maven.org/maven2/com/revenuecat/purchases/purchases-ui/NEW_VERSION/purchases-ui-NEW_VERSION.aar"
-rm purchases-ui-OLD_VERSION.aar
-```
-
-Update `RevenueCatUI.Android.csproj`:
-```xml
-<AndroidLibrary Include="libs/purchases-ui-NEW_VERSION.aar" Bind="true" />
+curl -O "https://dl.google.com/android/maven2/androidx/compose/ui/ui-text-google-fonts/COMPOSE_VERSION/ui-text-google-fonts-COMPOSE_VERSION.aar"
+rm ui-text-google-fonts-OLD_VERSION.aar   # and update the file name + JavaArtifact in the csproj
 ```
 
 ---
@@ -191,6 +189,7 @@ NuGet packages are output to `bin/Release/`.
 |---|---|
 | Dep has MS NuGet in config.json | Use `<PackageReference>` — never `AndroidMavenLibrary Bind="false"` |
 | NuGet version conflicts (NU1605 downgrade) | Use the version the NuGet graph requires, not the Maven version |
+| NU1608 (version outside of dependency constraint) | Pin the named transitive package to the version of its family with an explicit `<PackageReference>` |
 | Dep verifier still fails after adding NuGet | NuGet must be **explicit** in csproj — transitive doesn't satisfy the verifier |
 | No MS NuGet for the dep | `<AndroidMavenLibrary Bind="false" />` for direct deps |
 | No MS NuGet, deep transitive | `<AndroidIgnoredJavaDependency Include="g:a:v" />` |

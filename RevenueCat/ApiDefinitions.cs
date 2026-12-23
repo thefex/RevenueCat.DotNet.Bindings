@@ -3,6 +3,7 @@ using Foundation;
 using ObjCRuntime;
 using RevenueCat;
 using StoreKit;
+using UIKit;
 
 namespace RevenueCat {
 	delegate void RCPurchaseCompletionBlock (RCStoreTransaction transaction, RCCustomerInfo info, NSError error, bool userCancelled);
@@ -225,7 +226,12 @@ namespace RevenueCat {
 		[Export ("withStoreKitVersion:")]
 		RCConfigurationBuilder WithStoreKitVersion (RCStoreKitVersion version);
 
-		// -(RCConfigurationBuilder * _Nonnull)withAutomaticDeviceIdentifierCollectionEnabled:(BOOL)automaticDeviceIdentifierCollectionEnabled __attribute__((warn_unused_result("")));
+		// -(RCConfigurationBuilder * _Nonnull)withDeviceIdentifierCollectionMode:(RCDeviceIdentifierCollectionMode * _Nonnull)deviceIdentifierCollectionMode __attribute__((warn_unused_result("")));
+		[Export ("withDeviceIdentifierCollectionMode:")]
+		RCConfigurationBuilder WithDeviceIdentifierCollectionMode (RCDeviceIdentifierCollectionMode deviceIdentifierCollectionMode);
+
+		// -(RCConfigurationBuilder * _Nonnull)withAutomaticDeviceIdentifierCollectionEnabled:(BOOL)automaticDeviceIdentifierCollectionEnabled __attribute__((warn_unused_result(""))) __attribute__((deprecated("Use with(deviceIdentifierCollectionMode:): .automatic for true, .functional for false.")));
+		[Deprecated (PlatformName.iOS, 15, 0, message: "Use WithDeviceIdentifierCollectionMode: Automatic for true, Functional for false.")]
 		[Export ("withAutomaticDeviceIdentifierCollectionEnabled:")]
 		RCConfigurationBuilder WithAutomaticDeviceIdentifierCollectionEnabled (bool automaticDeviceIdentifierCollectionEnabled);
 
@@ -981,6 +987,16 @@ namespace RevenueCat {
 		[Export ("withIntroductoryOfferEligibilityJWS:")]
 		RCPurchaseParamsBuilder WithIntroductoryOfferEligibilityJWS (string introductoryOfferEligibilityJWS);
 
+		// -(instancetype _Nonnull)withSeats:(NSInteger)seats __attribute__((warn_unused_result(""))) __attribute__((availability(xros, introduced=1.0))) __attribute__((availability(watchos, introduced=9.0))) __attribute__((availability(tvos, introduced=16.0))) __attribute__((availability(macos, introduced=13.0))) __attribute__((availability(ios, introduced=16.0)));
+		[Watch (9, 0), TV (16, 0), Mac (13, 0), iOS (16, 0)]
+		[Export ("withSeats:")]
+		RCPurchaseParamsBuilder WithSeats (nint seats);
+
+		// -(instancetype _Nonnull)withSuppressStoreMultiSeatInvitationSheet:(BOOL)suppressStoreMultiSeatInvitationSheet __attribute__((warn_unused_result(""))) __attribute__((availability(xros, introduced=1.0))) __attribute__((availability(watchos, introduced=9.0))) __attribute__((availability(tvos, introduced=16.0))) __attribute__((availability(macos, introduced=13.0))) __attribute__((availability(ios, introduced=16.0)));
+		[Watch (9, 0), TV (16, 0), Mac (13, 0), iOS (16, 0)]
+		[Export ("withSuppressStoreMultiSeatInvitationSheet:")]
+		RCPurchaseParamsBuilder WithSuppressStoreMultiSeatInvitationSheet (bool suppressStoreMultiSeatInvitationSheet);
+
 		// -(RCPurchaseParams * _Nonnull)build __attribute__((warn_unused_result("")));
 		[Export ("build")]
 		RCPurchaseParams Build { get; }
@@ -1033,8 +1049,9 @@ namespace RevenueCat {
 		RCPurchasesDelegate Delegate { get; set; }
 
 		// @required @property (nonatomic, strong) id<RCPurchasesDelegate> _Nullable delegate;
+		// The header says strong, but the SDK only keeps a weak reference. Weak makes the wrapper keep the delegate alive.
 		[Abstract]
-		[NullAllowed, Export ("delegate", ArgumentSemantic.Strong)]
+		[NullAllowed, Export ("delegate", ArgumentSemantic.Weak)]
 		NSObject WeakDelegate { get; set; }
 
 		// @required -(void)getStorefrontWithCompletion:(void (^ _Nonnull)(RCStorefront * _Nullable))completion;
@@ -1441,6 +1458,42 @@ namespace RevenueCat {
 		[Abstract]
 		[Export ("finishTransactions")]
 		bool FinishTransactions { get; set; }
+
+		// @required -(void)multiSeatDataSharingConsentEligibilityForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct completion:(void (^ _Nonnull)(RCMultiSeatDataSharingConsentEligibility * _Nullable, NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, Mac (27, 3), iOS (27, 3)]
+		[Abstract]
+		[Export ("multiSeatDataSharingConsentEligibilityForStoreProduct:completion:")]
+		void MultiSeatDataSharingConsentEligibilityForStoreProduct (RCStoreProduct storeProduct, Action<RCMultiSeatDataSharingConsentEligibility, NSError> completionHandler);
+
+		// @required -(void)multiSeatDataSharingConsentEligibilityForPackage:(RCPackage * _Nonnull)package completion:(void (^ _Nonnull)(RCMultiSeatDataSharingConsentEligibility * _Nullable, NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, Mac (27, 3), iOS (27, 3)]
+		[Abstract]
+		[Export ("multiSeatDataSharingConsentEligibilityForPackage:completion:")]
+		void MultiSeatDataSharingConsentEligibilityForPackage (RCPackage package, Action<RCMultiSeatDataSharingConsentEligibility, NSError> completionHandler);
+
+		// @required -(void)presentMultiSeatInvitationSheetForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Abstract]
+		[Export ("presentMultiSeatInvitationSheetForStoreProduct:fromViewController:completion:")]
+		void PresentMultiSeatInvitationSheetForStoreProduct (RCStoreProduct storeProduct, UIViewController viewController, Action<NSError> completionHandler);
+
+		// @required -(void)presentMultiSeatInvitationSheetForPackage:(RCPackage * _Nonnull)package fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Abstract]
+		[Export ("presentMultiSeatInvitationSheetForPackage:fromViewController:completion:")]
+		void PresentMultiSeatInvitationSheetForPackage (RCPackage package, UIViewController viewController, Action<NSError> completionHandler);
+
+		// @required -(void)presentMultiSeatDataSharingConsentSheetForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Abstract]
+		[Export ("presentMultiSeatDataSharingConsentSheetForStoreProduct:fromViewController:completion:")]
+		void PresentMultiSeatDataSharingConsentSheetForStoreProduct (RCStoreProduct storeProduct, UIViewController viewController, Action<NSError> completionHandler);
+
+		// @required -(void)presentMultiSeatDataSharingConsentSheetForPackage:(RCPackage * _Nonnull)package fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Abstract]
+		[Export ("presentMultiSeatDataSharingConsentSheetForPackage:fromViewController:completion:")]
+		void PresentMultiSeatDataSharingConsentSheetForPackage (RCPackage package, UIViewController viewController, Action<NSError> completionHandler);
 	}
 
 	// @interface RCPurchases : NSObject <RCPurchasesType>
@@ -1462,7 +1515,8 @@ namespace RevenueCat {
 		RCPurchasesDelegate Delegate { get; set; }
 
 		// @property (nonatomic, strong) id<RCPurchasesDelegate> _Nullable delegate;
-		[NullAllowed, Export ("delegate", ArgumentSemantic.Strong)]
+		// The header says strong, but the SDK only keeps a weak reference. Weak makes the wrapper keep the delegate alive.
+		[NullAllowed, Export ("delegate", ArgumentSemantic.Weak)]
 		NSObject WeakDelegate { get; set; }
 
 		// @property (nonatomic, class) enum RCLogLevel logLevel;
@@ -2247,6 +2301,37 @@ namespace RevenueCat {
 		[Export ("redeemWebPurchaseWithWebPurchaseRedemption:completion:")]
 		void RedeemWebPurchaseWithWebPurchaseRedemption (RCWebPurchaseRedemption webPurchaseRedemption, Action<RCCustomerInfo, NSError> completion);
 
+		// RCPurchases_RevenueCat_Swift_3717 (multi-seat, iOS 27.3+)
+		// -(void)multiSeatDataSharingConsentEligibilityForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct completion:(void (^ _Nonnull)(RCMultiSeatDataSharingConsentEligibility * _Nullable, NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, Mac (27, 3), iOS (27, 3)]
+		[Export ("multiSeatDataSharingConsentEligibilityForStoreProduct:completion:")]
+		void MultiSeatDataSharingConsentEligibilityForStoreProduct (RCStoreProduct storeProduct, Action<RCMultiSeatDataSharingConsentEligibility, NSError> completionHandler);
+
+		// -(void)multiSeatDataSharingConsentEligibilityForPackage:(RCPackage * _Nonnull)package completion:(void (^ _Nonnull)(RCMultiSeatDataSharingConsentEligibility * _Nullable, NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, Mac (27, 3), iOS (27, 3)]
+		[Export ("multiSeatDataSharingConsentEligibilityForPackage:completion:")]
+		void MultiSeatDataSharingConsentEligibilityForPackage (RCPackage package, Action<RCMultiSeatDataSharingConsentEligibility, NSError> completionHandler);
+
+		// -(void)presentMultiSeatInvitationSheetForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Export ("presentMultiSeatInvitationSheetForStoreProduct:fromViewController:completion:")]
+		void PresentMultiSeatInvitationSheetForStoreProduct (RCStoreProduct storeProduct, UIViewController viewController, Action<NSError> completionHandler);
+
+		// -(void)presentMultiSeatInvitationSheetForPackage:(RCPackage * _Nonnull)package fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Export ("presentMultiSeatInvitationSheetForPackage:fromViewController:completion:")]
+		void PresentMultiSeatInvitationSheetForPackage (RCPackage package, UIViewController viewController, Action<NSError> completionHandler);
+
+		// -(void)presentMultiSeatDataSharingConsentSheetForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Export ("presentMultiSeatDataSharingConsentSheetForStoreProduct:fromViewController:completion:")]
+		void PresentMultiSeatDataSharingConsentSheetForStoreProduct (RCStoreProduct storeProduct, UIViewController viewController, Action<NSError> completionHandler);
+
+		// -(void)presentMultiSeatDataSharingConsentSheetForPackage:(RCPackage * _Nonnull)package fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Export ("presentMultiSeatDataSharingConsentSheetForPackage:fromViewController:completion:")]
+		void PresentMultiSeatDataSharingConsentSheetForPackage (RCPackage package, UIViewController viewController, Action<NSError> completionHandler);
+
 	}
 
 		// @interface RevenueCat_Swift_3133 (RCPurchases)
@@ -2488,6 +2573,16 @@ namespace RevenueCat {
 		[Watch (26, 4), TV (26, 4), Mac (26, 4), iOS (26, 4)]
 		[Export ("installmentsInfo", ArgumentSemantic.Strong)]
 		RCInstallmentsInfo InstallmentsInfo { get; }
+
+		// @property (readonly, nonatomic, strong) SWIFT_AVAILABILITY(visionos,introduced=27.3) RCMultiSeatTieredPricing * multiSeatTieredPricing __attribute__((availability(xros, introduced=27.3))) __attribute__((availability(watchos, introduced=27.3))) __attribute__((availability(tvos, introduced=27.3))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[Watch (27, 3), TV (27, 3), Mac (27, 3), iOS (27, 3)]
+		[NullAllowed, Export ("multiSeatTieredPricing", ArgumentSemantic.Strong)]
+		RCMultiSeatTieredPricing MultiSeatTieredPricing { get; }
+
+		// @property (readonly, nonatomic) BOOL supportsMultiSeatPurchase __attribute__((availability(xros, introduced=27.3))) __attribute__((availability(watchos, introduced=27.3))) __attribute__((availability(tvos, introduced=27.3))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[Watch (27, 3), TV (27, 3), Mac (27, 3), iOS (27, 3)]
+		[Export ("supportsMultiSeatPurchase")]
+		bool SupportsMultiSeatPurchase { get; }
 
 		// ── Swift extensions (RCStoreProduct) ────────────────────────
 		// RCStoreProduct_RevenueCat_Swift_3810
@@ -3028,6 +3123,11 @@ namespace RevenueCat {
 		[Export ("identityWithFirebaseToken:")]
 		RCIdentity IdentityWithFirebaseToken (NSData identityToken);
 
+		// +(RCIdentity * _Nonnull)identityWithGoogleToken:(NSData * _Nonnull)identityToken __attribute__((warn_unused_result("")));
+		[Static]
+		[Export ("identityWithGoogleToken:")]
+		RCIdentity IdentityWithGoogleToken (NSData identityToken);
+
 		// @property (readonly, nonatomic, strong) RCIdentitySource * _Nonnull identitySource;
 		[Export ("identitySource", ArgumentSemantic.Strong)]
 		RCIdentitySource IdentitySource { get; }
@@ -3117,5 +3217,128 @@ namespace RevenueCat {
 		// @optional -(void)authenticatorDidUpdateAccessToken:(NSString * _Nullable)newAccessToken;
 		[Export ("authenticatorDidUpdateAccessToken:")]
 		void AuthenticatorDidUpdateAccessToken ([NullAllowed] string newAccessToken);
+	}
+
+	// @interface RCDeviceIdentifierCollectionMode : NSObject
+	[BaseType (typeof (NSObject))]
+	[DisableDefaultCtor]
+	interface RCDeviceIdentifierCollectionMode {
+		// @property (readonly, nonatomic, strong, class) RCDeviceIdentifierCollectionMode * _Nonnull automatic;
+		[Static]
+		[Export ("automatic", ArgumentSemantic.Strong)]
+		RCDeviceIdentifierCollectionMode Automatic { get; }
+
+		// @property (readonly, nonatomic, strong, class) RCDeviceIdentifierCollectionMode * _Nonnull functional;
+		[Static]
+		[Export ("functional", ArgumentSemantic.Strong)]
+		RCDeviceIdentifierCollectionMode Functional { get; }
+
+		// @property (readonly, nonatomic, strong, class) RCDeviceIdentifierCollectionMode * _Nonnull manualOnly;
+		[Static]
+		[Export ("manualOnly", ArgumentSemantic.Strong)]
+		RCDeviceIdentifierCollectionMode ManualOnly { get; }
+	}
+
+	// @interface RCMultiSeatDataSharingConsentEligibility : NSObject
+	[BaseType (typeof (NSObject))]
+	[DisableDefaultCtor]
+	interface RCMultiSeatDataSharingConsentEligibility {
+		// @property (readonly, nonatomic, strong, class) RCMultiSeatDataSharingConsentEligibility * _Nonnull eligible;
+		[Static]
+		[Export ("eligible", ArgumentSemantic.Strong)]
+		RCMultiSeatDataSharingConsentEligibility Eligible { get; }
+
+		// @property (readonly, nonatomic, strong, class) RCMultiSeatDataSharingConsentEligibility * _Nonnull alreadyConsented;
+		[Static]
+		[Export ("alreadyConsented", ArgumentSemantic.Strong)]
+		RCMultiSeatDataSharingConsentEligibility AlreadyConsented { get; }
+
+		// @property (readonly, nonatomic, strong, class) RCMultiSeatDataSharingConsentEligibility * _Nonnull noOwnedActiveSubscription;
+		[Static]
+		[Export ("noOwnedActiveSubscription", ArgumentSemantic.Strong)]
+		RCMultiSeatDataSharingConsentEligibility NoOwnedActiveSubscription { get; }
+
+		// @property (readonly, nonatomic, strong, class) RCMultiSeatDataSharingConsentEligibility * _Nonnull notAppleManaged;
+		[Static]
+		[Export ("notAppleManaged", ArgumentSemantic.Strong)]
+		RCMultiSeatDataSharingConsentEligibility NotAppleManaged { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull rawValue;
+		[Export ("rawValue")]
+		string RawValue { get; }
+
+		// @property (readonly, nonatomic) BOOL isEligible;
+		[Export ("isEligible")]
+		bool IsEligible { get; }
+
+		// -(BOOL)isEqual:(id _Nullable)object __attribute__((warn_unused_result("")));
+		[Export ("isEqual:")]
+		bool IsEqual ([NullAllowed] NSObject @object);
+
+		// @property (readonly, nonatomic) NSUInteger hash;
+		[Export ("hash")]
+		nuint Hash { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull description;
+		[Export ("description")]
+		string Description { get; }
+	}
+
+	// @interface RCMultiSeatPriceTier : NSObject
+	[BaseType (typeof (NSObject))]
+	[DisableDefaultCtor]
+	interface RCMultiSeatPriceTier {
+		// @property (readonly, nonatomic) NSInteger minimumSeats;
+		[Export ("minimumSeats")]
+		nint MinimumSeats { get; }
+
+		// @property (readonly, nonatomic, strong) NSNumber * _Nullable maximumSeats;
+		[NullAllowed, Export ("maximumSeats", ArgumentSemantic.Strong)]
+		NSNumber MaximumSeats { get; }
+
+		// @property (readonly, nonatomic, strong) NSDecimalNumber * _Nonnull pricePerSeat;
+		[Export ("pricePerSeat", ArgumentSemantic.Strong)]
+		NSDecimalNumber PricePerSeat { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull localizedPricePerSeatString;
+		[Export ("localizedPricePerSeatString")]
+		string LocalizedPricePerSeatString { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nullable currencyCode;
+		[NullAllowed, Export ("currencyCode")]
+		string CurrencyCode { get; }
+
+		// -(BOOL)isEqual:(id _Nullable)object __attribute__((warn_unused_result("")));
+		[Export ("isEqual:")]
+		bool IsEqual ([NullAllowed] NSObject @object);
+
+		// @property (readonly, nonatomic) NSUInteger hash;
+		[Export ("hash")]
+		nuint Hash { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull description;
+		[Export ("description")]
+		string Description { get; }
+	}
+
+	// @interface RCMultiSeatTieredPricing : NSObject
+	[BaseType (typeof (NSObject))]
+	[DisableDefaultCtor]
+	interface RCMultiSeatTieredPricing {
+		// @property (readonly, copy, nonatomic) NSArray<RCMultiSeatPriceTier *> * _Nonnull priceTiers;
+		[Export ("priceTiers", ArgumentSemantic.Copy)]
+		RCMultiSeatPriceTier [] PriceTiers { get; }
+
+		// -(BOOL)isEqual:(id _Nullable)object __attribute__((warn_unused_result("")));
+		[Export ("isEqual:")]
+		bool IsEqual ([NullAllowed] NSObject @object);
+
+		// @property (readonly, nonatomic) NSUInteger hash;
+		[Export ("hash")]
+		nuint Hash { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull description;
+		[Export ("description")]
+		string Description { get; }
 	}
 }
