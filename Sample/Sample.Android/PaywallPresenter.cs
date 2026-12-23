@@ -1,5 +1,5 @@
-using MvvmCross.IoC;
 using MvvmCross.Platforms.Android;
+using MvvmCross.Platforms.Android.Core;
 using MvvmCross.Platforms.Android.Presenters;
 using MvvmCross.Platforms.Android.Views;
 using MvvmCross.ViewModels;
@@ -17,16 +17,22 @@ namespace Sample.Android;
 /// </summary>
 public class PaywallPresenter : MvxAndroidViewPresenter
 {
-    public PaywallPresenter(IEnumerable<System.Reflection.Assembly> androidViewAssemblies)
-        : base(androidViewAssemblies) { }
+    private readonly IMvxAndroidCurrentTopActivity _currentTopActivity;
+
+    public PaywallPresenter(
+        IEnumerable<System.Reflection.Assembly> androidViewAssemblies,
+        IMvxAndroidActivityLifetimeListener activityLifetimeListener,
+        IMvxAndroidCurrentTopActivity currentTopActivity)
+        : base(androidViewAssemblies, activityLifetimeListener)
+    {
+        _currentTopActivity = currentTopActivity;
+    }
 
     public override async Task<bool> Show(MvxViewModelRequest request)
     {
         if (request.ViewModelType == typeof(PaywallViewModel))
         {
-            var topActivity = MvxIoCProvider.Instance
-                ?.Resolve<IMvxAndroidCurrentTopActivity>()?.Activity;
-            if (topActivity is MainView mainView)
+            if (_currentTopActivity.Activity is MainView mainView)
             {
                 mainView.LaunchPaywall();
                 return true;

@@ -5,6 +5,6 @@
     <ImplicitUsings>true</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="MvvmCross" Version="10.1.2" />
+    <PackageReference Include="MvvmCross" Version="11.0.0" />
   </ItemGroup>
 </Project>

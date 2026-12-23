@@ -27,8 +27,14 @@ public class MainViewModel : MvxViewModel
     public bool IsBusy
     {
         get => _isBusy;
-        set => SetProperty(ref _isBusy, value);
+        set
+        {
+            SetProperty(ref _isBusy, value);
+            RaisePropertyChanged(() => IsIdle);
+        }
     }
+
+    public bool IsIdle => !IsBusy;
 
     public string StatusText => IsPremium ? "⭐ Premium" : "🔒 Free";
 
@@ -56,6 +62,7 @@ public class MainViewModel : MvxViewModel
         // missing/invalid the callback may never fire, leaving a blank screen).
         // Fire it off and let IsPremium update reactively when it completes.
         _ = CheckPremiumStatusAsync();
+        _ = LoadOfferingsAsync();
         return Task.CompletedTask;
     }
 
@@ -63,6 +70,19 @@ public class MainViewModel : MvxViewModel
     {
         _logger.LogInformation("Navigating to paywall");
         return _navigationService.Navigate<PaywallViewModel>();
+    }
+
+    private async Task LoadOfferingsAsync()
+    {
+        try
+        {
+            var ids = await _revenueCatService.GetOfferingIdsAsync();
+            _logger.LogInformation("Offerings resolved: {Count} [{Ids}]", ids.Count, string.Join(", ", ids));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load offerings");
+        }
     }
 
     private async Task CheckPremiumStatusAsync()

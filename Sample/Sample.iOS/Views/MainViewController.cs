@@ -29,9 +29,9 @@ public class MainViewController : MvxViewController<MainViewModel>
 
         _spinner = new UIActivityIndicatorView(UIActivityIndicatorViewStyle.Medium)
         {
-            HidesWhenStopped = true,
             TranslatesAutoresizingMaskIntoConstraints = false
         };
+        _spinner.StartAnimating();
 
         _checkButton = UIButton.FromType(UIButtonType.System);
         _checkButton.SetTitle("Check Status", UIControlState.Normal);
@@ -60,7 +60,7 @@ public class MainViewController : MvxViewController<MainViewModel>
 
         var set = this.CreateBindingSet<MainViewController, MainViewModel>();
         set.Bind(_statusLabel).For(v => v.Text).To(vm => vm.StatusText);
-        set.Bind(_spinner).For(v => v.Hidden).To(vm => vm.IsBusy).WithConversion("InvertedBool");
+        set.Bind(_spinner).For(v => v.Hidden).To(vm => vm.IsIdle);
         set.Bind(_checkButton).To(vm => vm.CheckStatusCommand);
         set.Bind(_paywallButton).To(vm => vm.ShowPaywallCommand);
         set.Apply();
