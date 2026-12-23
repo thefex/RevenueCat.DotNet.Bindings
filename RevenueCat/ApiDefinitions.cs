@@ -1049,8 +1049,9 @@ namespace RevenueCat {
 		RCPurchasesDelegate Delegate { get; set; }
 
 		// @required @property (nonatomic, strong) id<RCPurchasesDelegate> _Nullable delegate;
+		// The header says strong, but the SDK only keeps a weak reference. Weak makes the wrapper keep the delegate alive.
 		[Abstract]
-		[NullAllowed, Export ("delegate", ArgumentSemantic.Strong)]
+		[NullAllowed, Export ("delegate", ArgumentSemantic.Weak)]
 		NSObject WeakDelegate { get; set; }
 
 		// @required -(void)getStorefrontWithCompletion:(void (^ _Nonnull)(RCStorefront * _Nullable))completion;
@@ -1514,7 +1515,8 @@ namespace RevenueCat {
 		RCPurchasesDelegate Delegate { get; set; }
 
 		// @property (nonatomic, strong) id<RCPurchasesDelegate> _Nullable delegate;
-		[NullAllowed, Export ("delegate", ArgumentSemantic.Strong)]
+		// The header says strong, but the SDK only keeps a weak reference. Weak makes the wrapper keep the delegate alive.
+		[NullAllowed, Export ("delegate", ArgumentSemantic.Weak)]
 		NSObject WeakDelegate { get; set; }
 
 		// @property (nonatomic, class) enum RCLogLevel logLevel;

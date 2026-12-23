@@ -391,6 +391,18 @@ void LogInWithCompletionHandler (string appUserID, Action<RCCustomerInfo, bool, 
 | Nested `Action<Action<T1,T2,...>>` | Define custom delegate + replace (see 7f above) |
 | Two merged methods have the same C# signature | Rename the second one (see 7g above) |
 
+### 7h — Bind `RCPurchases.delegate` as `Weak`
+
+`RevenueCat-Swift.h` declares `delegate` on `RCPurchases` and `RCPurchasesType` as `strong`, but the SDK keeps only a weak reference behind it (`private weak var privateDelegate` in `Purchases.swift`). With `ArgumentSemantic.Strong` the generated wrapper does not hold the managed delegate either, so the garbage collector frees it and the app can crash. Change both occurrences:
+
+```csharp
+[NullAllowed, Export ("delegate", ArgumentSemantic.Weak)]
+NSObject WeakDelegate { get; set; }
+```
+
+After building, check that `RCPurchases.g.cs` contains `__mt_WeakDelegate_var`. The raw snapshot in `generated/` keeps `Strong`, so this has to be reapplied after each regeneration.
+
+
 ---
 
 ## Step 8 — Update version numbers in csproj files
