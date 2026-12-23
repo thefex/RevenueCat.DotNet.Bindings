@@ -35,9 +35,6 @@
   <attr path="/api/package[@name='com.revenuecat.purchases.models']/class[@name='StoreReplacementMode.Creator']/method[@name='createFromParcel']" name="managedReturn">Java.Lang.Object</attr>
   <attr path="/api/package[@name='com.revenuecat.purchases.models']/class[@name='StoreReplacementMode.Creator']/method[@name='newArray']" name="managedReturn">Java.Lang.Object[]</attr>
 
-  <attr path="/api/package[@name='com.revenuecat.purchases.models']/class[@name='GalaxyReplacementMode.Creator']/method[@name='createFromParcel']" name="managedReturn">Java.Lang.Object</attr>
-  <attr path="/api/package[@name='com.revenuecat.purchases.models']/class[@name='GalaxyReplacementMode.Creator']/method[@name='newArray']" name="managedReturn">Java.Lang.Object[]</attr>
-
   <attr path="/api/package[@name='com.revenuecat.purchases.models']/class[@name='GoogleReplacementMode.CREATOR']/method[@name='createFromParcel']" name="managedReturn">Java.Lang.Object</attr>
   <attr path="/api/package[@name='com.revenuecat.purchases.models']/class[@name='GoogleReplacementMode.CREATOR']/method[@name='newArray']" name="managedReturn">Java.Lang.Object[]</attr>
 
@@ -69,7 +66,6 @@
 
   <!-- ===== Remove ReplacementMode interface from enum classes =====
        Java Enum.name() conflicts with ReplacementMode.name() in the binding generator. -->
-  <remove-node path="/api/package[@name='com.revenuecat.purchases.models']/class[@name='GalaxyReplacementMode']/implements[@name='com.revenuecat.purchases.ReplacementMode']" />
   <remove-node path="/api/package[@name='com.revenuecat.purchases.models']/class[@name='GoogleReplacementMode']/implements[@name='com.revenuecat.purchases.ReplacementMode']" />
 
   <!-- ===== Fix interface return type mismatches =====

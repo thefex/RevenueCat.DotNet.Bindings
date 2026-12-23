@@ -1,7 +1,7 @@
 // swift-interface-format-version: 1.0
-// swift-compiler-version: Apple Swift version 6.4 effective-5.10 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+// swift-compiler-version: Apple Swift version 6.4.4 effective-5.10 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)
 // swift-module-flags: -target x86_64-apple-ios15.0-simulator -enable-objc-interop -enable-library-evolution -language-mode 5 -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name RevenueCat
-// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.4
 import AdServices
 import Combine
 import CommonCrypto
@@ -241,6 +241,10 @@ public struct AdRewardEarnedUnverified : Swift::Codable, Swift::Equatable, Swift
 }
 @objc @_hasMissingDesignatedInitializers @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
 final public class AdTracker : ObjectiveC::NSObject {
+  final public var isEnabled: Swift::Bool {
+    get
+    set
+  }
   final public func trackAdFailedToLoad(_ data: RevenueCat::AdFailedToLoad)
   final public func trackRewardedAdPromptShown(_ data: RevenueCat::AdRewardPromptShown)
   final public func trackRewardedAdPromptAccepted(_ data: RevenueCat::AdRewardPromptAccepted)
@@ -444,12 +448,18 @@ extension RevenueCat::Checksum {
     @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
     @objc public func with(diagnosticsEnabled: Swift::Bool) -> RevenueCat::Configuration.RevenueCat::Builder
     @objc public func with(storeKitVersion version: RevenueCat::StoreKitVersion) -> RevenueCat::Configuration.RevenueCat::Builder
+    @objc public func with(deviceIdentifierCollectionMode: RevenueCat::DeviceIdentifierCollectionMode) -> RevenueCat::Configuration.RevenueCat::Builder
+    @available(*, deprecated, message: "Use with(deviceIdentifierCollectionMode:): .automatic for true, .functional for false")
     @objc public func with(automaticDeviceIdentifierCollectionEnabled: Swift::Bool) -> RevenueCat::Configuration.RevenueCat::Builder
     @objc public func build() -> RevenueCat::Configuration
     @objc public func with(preferredUILocaleOverride: Swift::String?) -> RevenueCat::Configuration.RevenueCat::Builder
     @objc deinit
   }
   @objc deinit
+}
+extension RevenueCat::Configuration.RevenueCat::Builder {
+  @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
+  public func with(adTrackingEnabled: Swift::Bool) -> RevenueCat::Configuration.RevenueCat::Builder
 }
 extension RevenueCat::Configuration {
   @objc(RCEntitlementVerificationMode) public enum EntitlementVerificationMode : Swift::Int {
@@ -463,6 +473,12 @@ extension RevenueCat::Configuration {
       get
     }
   }
+}
+@_hasMissingDesignatedInitializers @objc(RCDeviceIdentifierCollectionMode) final public class DeviceIdentifierCollectionMode : ObjectiveC::NSObject {
+  @objc public static let automatic: RevenueCat::DeviceIdentifierCollectionMode
+  @objc public static let functional: RevenueCat::DeviceIdentifierCollectionMode
+  @objc public static let manualOnly: RevenueCat::DeviceIdentifierCollectionMode
+  @objc deinit
 }
 public enum CustomerCenterPresentationMode {
   case sheet
@@ -769,6 +785,8 @@ extension RevenueCat::Configuration.RevenueCat::Builder {
   @objc(RCPaddle) case paddle = 9
   @objc(RCTestStore) case testStore = 10
   @objc(RCGalaxy) case galaxy = 11
+  @objc(RCRoku) case roku = 12
+  @objc(RCPayPal) case payPal = 13
   public init?(rawValue: Swift::Int)
   public typealias RawValue = Swift::Int
   public var rawValue: Swift::Int {
@@ -954,6 +972,7 @@ public struct EntitlementReward : Swift::Sendable, Swift::Equatable {
   @objc(RCPurchaseBelongsToOtherUser) case purchaseBelongsToOtherUser = 40
   @objc(RCExpiredWebPurchaseToken) case expiredWebPurchaseToken = 41
   @objc(RCTestStoreSimulatedPurchaseError) case testStoreSimulatedPurchaseError = 42
+  @objc(RCItemNotPurchasedError) case itemNotPurchasedError = 43
   public init?(rawValue: Swift::Int)
   public typealias RawValue = Swift::Int
   public static var _nsErrorDomain: Swift::String {

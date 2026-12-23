@@ -3,6 +3,7 @@ using Foundation;
 using ObjCRuntime;
 using RevenueCat;
 using StoreKit;
+using UIKit;
 
 namespace RevenueCat {
 	// @interface AdDisplayed : NSObject
@@ -415,7 +416,11 @@ namespace RevenueCat {
 		[Export ("withStoreKitVersion:")]
 		RCConfigurationBuilder WithStoreKitVersion (RCStoreKitVersion version);
 
-		// -(RCConfigurationBuilder * _Nonnull)withAutomaticDeviceIdentifierCollectionEnabled:(BOOL)automaticDeviceIdentifierCollectionEnabled __attribute__((warn_unused_result("")));
+		// -(RCConfigurationBuilder * _Nonnull)withDeviceIdentifierCollectionMode:(RCDeviceIdentifierCollectionMode * _Nonnull)deviceIdentifierCollectionMode __attribute__((warn_unused_result("")));
+		[Export ("withDeviceIdentifierCollectionMode:")]
+		RCConfigurationBuilder WithDeviceIdentifierCollectionMode (RCDeviceIdentifierCollectionMode deviceIdentifierCollectionMode);
+
+		// -(RCConfigurationBuilder * _Nonnull)withAutomaticDeviceIdentifierCollectionEnabled:(BOOL)automaticDeviceIdentifierCollectionEnabled __attribute__((warn_unused_result(""))) __attribute__((deprecated("Use with(deviceIdentifierCollectionMode:): .automatic for true, .functional for false")));
 		[Export ("withAutomaticDeviceIdentifierCollectionEnabled:")]
 		RCConfigurationBuilder WithAutomaticDeviceIdentifierCollectionEnabled (bool automaticDeviceIdentifierCollectionEnabled);
 
@@ -437,10 +442,10 @@ namespace RevenueCat {
 		RCConfigurationBuilder WithPreferredUILocaleOverride ([NullAllowed] string preferredUILocaleOverride);
 	}
 
-	// @interface RevenueCat_Swift_1149 (RCConfigurationBuilder)
+	// @interface RevenueCat_Swift_1146 (RCConfigurationBuilder)
 	[Category]
 	[BaseType (typeof (RCConfigurationBuilder))]
-	interface RCConfigurationBuilder_RevenueCat_Swift_1149 {
+	interface RCConfigurationBuilder_RevenueCat_Swift_1146 {
 		// -(RCConfigurationBuilder * _Nonnull)withObserverMode:(BOOL)observerMode __attribute__((warn_unused_result(""))) __attribute__((availability(macos, obsoleted=1))) __attribute__((availability(watchos, obsoleted=1))) __attribute__((availability(tvos, obsoleted=1))) __attribute__((availability(ios, obsoleted=1)));
 		[Obsoleted (PlatformName.MacOSX, 1, 0, message: "'with' has been renamed to 'withPurchasesAreCompletedBy:storeKitVersion:': Observer Mode is now named PurchasesAreCompletedBy.")]
 		[Obsoleted (PlatformName.WatchOS, 1, 0, message: "'with' has been renamed to 'withPurchasesAreCompletedBy:storeKitVersion:': Observer Mode is now named PurchasesAreCompletedBy.")]
@@ -450,10 +455,10 @@ namespace RevenueCat {
 		RCConfigurationBuilder WithObserverMode (bool observerMode);
 	}
 
-	// @interface RevenueCat_Swift_1153 (RCConfigurationBuilder)
+	// @interface RevenueCat_Swift_1150 (RCConfigurationBuilder)
 	[Category]
 	[BaseType (typeof (RCConfigurationBuilder))]
-	interface RCConfigurationBuilder_RevenueCat_Swift_1153 {
+	interface RCConfigurationBuilder_RevenueCat_Swift_1150 {
 		// -(RCConfigurationBuilder * _Nonnull)withUsesStoreKit2IfAvailable:(BOOL)usesStoreKit2IfAvailable __attribute__((warn_unused_result(""))) __attribute__((deprecated("Use .with(storeKitVersion:) to enable StoreKit 2")));
 		[Export ("withUsesStoreKit2IfAvailable:")]
 		RCConfigurationBuilder WithUsesStoreKit2IfAvailable (bool usesStoreKit2IfAvailable);
@@ -477,10 +482,10 @@ namespace RevenueCat {
 		RCConfigurationBuilder BuilderWithAPIKey (string apiKey);
 	}
 
-	// @interface RevenueCat_Swift_1210 (RCConfiguration)
+	// @interface RevenueCat_Swift_1207 (RCConfiguration)
 	[Category]
 	[BaseType (typeof (RCConfiguration))]
-	interface RCConfiguration_RevenueCat_Swift_1210 {
+	interface RCConfiguration_RevenueCat_Swift_1207 {
 	}
 
 	// @interface RCCustomPaywallImpressionParams : NSObject
@@ -593,10 +598,10 @@ namespace RevenueCat {
 		string Description { get; }
 	}
 
-	// @interface RevenueCat_Swift_1390 (RCCustomerInfo)
+	// @interface RevenueCat_Swift_1387 (RCCustomerInfo)
 	[Category]
 	[BaseType (typeof (RCCustomerInfo))]
-	interface RCCustomerInfo_RevenueCat_Swift_1390 {
+	interface RCCustomerInfo_RevenueCat_Swift_1387 {
 	}
 
 	// @interface RCCustomerAttribute : NSObject
@@ -616,19 +621,19 @@ namespace RevenueCat {
 		NSDate LastUpdatedDate { get; }
 	}
 
-	// @interface RevenueCat_Swift_1408 (RCCustomerInfo)
+	// @interface RevenueCat_Swift_1405 (RCCustomerInfo)
 	[Category]
 	[BaseType (typeof (RCCustomerInfo))]
-	interface RCCustomerInfo_RevenueCat_Swift_1408 {
+	interface RCCustomerInfo_RevenueCat_Swift_1405 {
 		// @property (readonly, copy, nonatomic) NSDictionary<NSString *,id> * _Nonnull rawData;
 		[Export ("rawData", ArgumentSemantic.Copy)]
 		NSDictionary<NSString, NSObject> RawData { get; }
 	}
 
-	// @interface RevenueCat_Swift_1413 (RCCustomerInfo)
+	// @interface RevenueCat_Swift_1410 (RCCustomerInfo)
 	[Category]
 	[BaseType (typeof (RCCustomerInfo))]
-	interface RCCustomerInfo_RevenueCat_Swift_1413 {
+	interface RCCustomerInfo_RevenueCat_Swift_1410 {
 		// @property (readonly, copy, nonatomic) SWIFT_DEPRECATED_MSG("use nonSubscriptionTransactions") NSSet<NSString *> * nonConsumablePurchases __attribute__((deprecated("use nonSubscriptionTransactions")));
 		[Export ("nonConsumablePurchases", ArgumentSemantic.Copy)]
 		NSSet<NSString> NonConsumablePurchases { get; }
@@ -668,6 +673,26 @@ namespace RevenueCat {
 		// @property (readonly, nonatomic) NSUInteger hash;
 		[Export ("hash")]
 		nuint Hash { get; }
+	}
+
+	// @interface RCDeviceIdentifierCollectionMode : NSObject
+	[BaseType (typeof (NSObject))]
+	[DisableDefaultCtor]
+	interface RCDeviceIdentifierCollectionMode {
+		// @property (readonly, nonatomic, strong, class) RCDeviceIdentifierCollectionMode * _Nonnull automatic;
+		[Static]
+		[Export ("automatic", ArgumentSemantic.Strong)]
+		RCDeviceIdentifierCollectionMode Automatic { get; }
+
+		// @property (readonly, nonatomic, strong, class) RCDeviceIdentifierCollectionMode * _Nonnull functional;
+		[Static]
+		[Export ("functional", ArgumentSemantic.Strong)]
+		RCDeviceIdentifierCollectionMode Functional { get; }
+
+		// @property (readonly, nonatomic, strong, class) RCDeviceIdentifierCollectionMode * _Nonnull manualOnly;
+		[Static]
+		[Export ("manualOnly", ArgumentSemantic.Strong)]
+		RCDeviceIdentifierCollectionMode ManualOnly { get; }
 	}
 
 	// @interface RCEntitlementInfo : NSObject
@@ -751,10 +776,10 @@ namespace RevenueCat {
 		nuint Hash { get; }
 	}
 
-	// @interface RevenueCat_Swift_1558 (RCEntitlementInfo)
+	// @interface RevenueCat_Swift_1592 (RCEntitlementInfo)
 	[Category]
 	[BaseType (typeof (RCEntitlementInfo))]
-	interface RCEntitlementInfo_RevenueCat_Swift_1558 {
+	interface RCEntitlementInfo_RevenueCat_Swift_1592 {
 		// @property (readonly, nonatomic) BOOL isActiveInCurrentEnvironment;
 		[Export ("isActiveInCurrentEnvironment")]
 		bool IsActiveInCurrentEnvironment { get; }
@@ -790,10 +815,10 @@ namespace RevenueCat {
 		bool IsEqual ([NullAllowed] NSObject @object);
 	}
 
-	// @interface RevenueCat_Swift_1608 (RCEntitlementInfos)
+	// @interface RevenueCat_Swift_1642 (RCEntitlementInfos)
 	[Category]
 	[BaseType (typeof (RCEntitlementInfos))]
-	interface RCEntitlementInfos_RevenueCat_Swift_1608 {
+	interface RCEntitlementInfos_RevenueCat_Swift_1642 {
 		// @property (readonly, copy, nonatomic) NSDictionary<NSString *,RCEntitlementInfo *> * _Nonnull active;
 		[Export ("active", ArgumentSemantic.Copy)]
 		NSDictionary<NSString, RCEntitlementInfo> Active { get; }
@@ -833,6 +858,11 @@ namespace RevenueCat {
 		[Static]
 		[Export ("identityWithFirebaseToken:")]
 		RCIdentity IdentityWithFirebaseToken (NSData identityToken);
+
+		// +(RCIdentity * _Nonnull)identityWithGoogleToken:(NSData * _Nonnull)identityToken __attribute__((warn_unused_result("")));
+		[Static]
+		[Export ("identityWithGoogleToken:")]
+		RCIdentity IdentityWithGoogleToken (NSData identityToken);
 
 		// @property (readonly, nonatomic, strong) RCIdentitySource * _Nonnull identitySource;
 		[Export ("identitySource", ArgumentSemantic.Strong)]
@@ -949,10 +979,10 @@ namespace RevenueCat {
 		nuint Hash { get; }
 	}
 
-	// @interface RevenueCat_Swift_1793 (RCIntroEligibility)
+	// @interface RevenueCat_Swift_1830 (RCIntroEligibility)
 	[Category]
 	[BaseType (typeof (RCIntroEligibility))]
-	interface RCIntroEligibility_RevenueCat_Swift_1793 {
+	interface RCIntroEligibility_RevenueCat_Swift_1830 {
 		// @property (readonly, copy, nonatomic) NSString * _Nonnull description;
 		[Export ("description")]
 		string Description { get; }
@@ -973,6 +1003,109 @@ namespace RevenueCat {
 		// @property (readonly, nonatomic) NSUInteger hash;
 		[Export ("hash")]
 		nuint Hash { get; }
+	}
+
+	// @interface RCMultiSeatDataSharingConsentEligibility : NSObject
+	[BaseType (typeof (NSObject))]
+	[DisableDefaultCtor]
+	interface RCMultiSeatDataSharingConsentEligibility {
+		// @property (readonly, nonatomic, strong, class) RCMultiSeatDataSharingConsentEligibility * _Nonnull eligible;
+		[Static]
+		[Export ("eligible", ArgumentSemantic.Strong)]
+		RCMultiSeatDataSharingConsentEligibility Eligible { get; }
+
+		// @property (readonly, nonatomic, strong, class) RCMultiSeatDataSharingConsentEligibility * _Nonnull alreadyConsented;
+		[Static]
+		[Export ("alreadyConsented", ArgumentSemantic.Strong)]
+		RCMultiSeatDataSharingConsentEligibility AlreadyConsented { get; }
+
+		// @property (readonly, nonatomic, strong, class) RCMultiSeatDataSharingConsentEligibility * _Nonnull noOwnedActiveSubscription;
+		[Static]
+		[Export ("noOwnedActiveSubscription", ArgumentSemantic.Strong)]
+		RCMultiSeatDataSharingConsentEligibility NoOwnedActiveSubscription { get; }
+
+		// @property (readonly, nonatomic, strong, class) RCMultiSeatDataSharingConsentEligibility * _Nonnull notAppleManaged;
+		[Static]
+		[Export ("notAppleManaged", ArgumentSemantic.Strong)]
+		RCMultiSeatDataSharingConsentEligibility NotAppleManaged { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull rawValue;
+		[Export ("rawValue")]
+		string RawValue { get; }
+
+		// @property (readonly, nonatomic) BOOL isEligible;
+		[Export ("isEligible")]
+		bool IsEligible { get; }
+
+		// -(BOOL)isEqual:(id _Nullable)object __attribute__((warn_unused_result("")));
+		[Export ("isEqual:")]
+		bool IsEqual ([NullAllowed] NSObject @object);
+
+		// @property (readonly, nonatomic) NSUInteger hash;
+		[Export ("hash")]
+		nuint Hash { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull description;
+		[Export ("description")]
+		string Description { get; }
+	}
+
+	// @interface RCMultiSeatPriceTier : NSObject
+	[BaseType (typeof (NSObject))]
+	[DisableDefaultCtor]
+	interface RCMultiSeatPriceTier {
+		// @property (readonly, nonatomic) NSInteger minimumSeats;
+		[Export ("minimumSeats")]
+		nint MinimumSeats { get; }
+
+		// @property (readonly, nonatomic, strong) NSNumber * _Nullable maximumSeats;
+		[NullAllowed, Export ("maximumSeats", ArgumentSemantic.Strong)]
+		NSNumber MaximumSeats { get; }
+
+		// @property (readonly, nonatomic, strong) NSDecimalNumber * _Nonnull pricePerSeat;
+		[Export ("pricePerSeat", ArgumentSemantic.Strong)]
+		NSDecimalNumber PricePerSeat { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull localizedPricePerSeatString;
+		[Export ("localizedPricePerSeatString")]
+		string LocalizedPricePerSeatString { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nullable currencyCode;
+		[NullAllowed, Export ("currencyCode")]
+		string CurrencyCode { get; }
+
+		// -(BOOL)isEqual:(id _Nullable)object __attribute__((warn_unused_result("")));
+		[Export ("isEqual:")]
+		bool IsEqual ([NullAllowed] NSObject @object);
+
+		// @property (readonly, nonatomic) NSUInteger hash;
+		[Export ("hash")]
+		nuint Hash { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull description;
+		[Export ("description")]
+		string Description { get; }
+	}
+
+	// @interface RCMultiSeatTieredPricing : NSObject
+	[BaseType (typeof (NSObject))]
+	[DisableDefaultCtor]
+	interface RCMultiSeatTieredPricing {
+		// @property (readonly, copy, nonatomic) NSArray<RCMultiSeatPriceTier *> * _Nonnull priceTiers;
+		[Export ("priceTiers", ArgumentSemantic.Copy)]
+		RCMultiSeatPriceTier [] PriceTiers { get; }
+
+		// -(BOOL)isEqual:(id _Nullable)object __attribute__((warn_unused_result("")));
+		[Export ("isEqual:")]
+		bool IsEqual ([NullAllowed] NSObject @object);
+
+		// @property (readonly, nonatomic) NSUInteger hash;
+		[Export ("hash")]
+		nuint Hash { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull description;
+		[Export ("description")]
+		string Description { get; }
 	}
 
 	// @interface RCNonSubscriptionTransaction : NSObject
@@ -1104,10 +1237,10 @@ namespace RevenueCat {
 		RCOffering Current { get; }
 	}
 
-	// @interface RevenueCat_Swift_1971 (RCOfferings)
+	// @interface RevenueCat_Swift_2084 (RCOfferings)
 	[Category]
 	[BaseType (typeof (RCOfferings))]
-	interface RCOfferings_RevenueCat_Swift_1971 {
+	interface RCOfferings_RevenueCat_Swift_2084 {
 		// -(RCOffering * _Nullable)offeringWithIdentifier:(NSString * _Nullable)identifier __attribute__((warn_unused_result("")));
 		[Export ("offeringWithIdentifier:")]
 		[return: NullAllowed]
@@ -1178,10 +1311,10 @@ namespace RevenueCat {
 		nuint Hash { get; }
 	}
 
-	// @interface RevenueCat_Swift_2031 (RCPackage)
+	// @interface RevenueCat_Swift_2144 (RCPackage)
 	[Category]
 	[BaseType (typeof (RCPackage))]
-	interface RCPackage_RevenueCat_Swift_2031 {
+	interface RCPackage_RevenueCat_Swift_2144 {
 		// @property (readonly, nonatomic, strong) SWIFT_AVAILABILITY(maccatalyst,obsoleted=1,message="'product' has been renamed to 'storeProduct': Use StoreProduct instead") SKProduct * product __attribute__((availability(maccatalyst, obsoleted=1))) __attribute__((availability(macos, obsoleted=1))) __attribute__((availability(watchos, obsoleted=1))) __attribute__((availability(tvos, obsoleted=1))) __attribute__((availability(ios, obsoleted=1)));
 		[Obsoleted (PlatformName.MacCatalyst, 1, 0, message: "'product' has been renamed to 'storeProduct': Use StoreProduct instead")]
 		[Obsoleted (PlatformName.MacOSX, 1, 0, message: "'product' has been renamed to 'storeProduct': Use StoreProduct instead")]
@@ -1192,10 +1325,10 @@ namespace RevenueCat {
 		SKProduct Product { get; }
 	}
 
-	// @interface RevenueCat_Swift_2036 (RCPackage)
+	// @interface RevenueCat_Swift_2149 (RCPackage)
 	[Category]
 	[BaseType (typeof (RCPackage))]
-	interface RCPackage_RevenueCat_Swift_2036 {
+	interface RCPackage_RevenueCat_Swift_2149 {
 		// +(NSString * _Nullable)stringFrom:(enum RCPackageType)packageType __attribute__((warn_unused_result("")));
 		[Static]
 		[Export ("stringFrom:")]
@@ -1294,10 +1427,10 @@ namespace RevenueCat {
 		RCPromotionalOfferSignedData SignedData { get; }
 	}
 
-	// @interface RevenueCat_Swift_2185 (RCPromotionalOffer)
+	// @interface RevenueCat_Swift_2298 (RCPromotionalOffer)
 	[Category]
 	[BaseType (typeof (RCPromotionalOffer))]
-	interface RCPromotionalOffer_RevenueCat_Swift_2185 {
+	interface RCPromotionalOffer_RevenueCat_Swift_2298 {
 	}
 
 	// @interface RCPromotionalOfferSignedData : NSObject
@@ -1378,6 +1511,18 @@ namespace RevenueCat {
 		[Watch (11, 4), TV (18, 4), Mac (15, 4), iOS (15, 0)]
 		[Export ("withIntroductoryOfferEligibilityJWS:")]
 		RCPurchaseParamsBuilder WithIntroductoryOfferEligibilityJWS (string introductoryOfferEligibilityJWS);
+
+		// -(instancetype _Nonnull)withSeats:(NSInteger)seats __attribute__((warn_unused_result(""))) __attribute__((availability(xros, introduced=1.0))) __attribute__((availability(watchos, introduced=9.0))) __attribute__((availability(tvos, introduced=16.0))) __attribute__((availability(macos, introduced=13.0))) __attribute__((availability(ios, introduced=16.0)));
+		[Introduced (PlatformName.VisionOS, 1, 0)]
+		[Watch (9, 0), TV (16, 0), Mac (13, 0), iOS (16, 0)]
+		[Export ("withSeats:")]
+		RCPurchaseParamsBuilder WithSeats (nint seats);
+
+		// -(instancetype _Nonnull)withSuppressStoreMultiSeatInvitationSheet:(BOOL)suppressStoreMultiSeatInvitationSheet __attribute__((warn_unused_result(""))) __attribute__((availability(xros, introduced=1.0))) __attribute__((availability(watchos, introduced=9.0))) __attribute__((availability(tvos, introduced=16.0))) __attribute__((availability(macos, introduced=13.0))) __attribute__((availability(ios, introduced=16.0)));
+		[Introduced (PlatformName.VisionOS, 1, 0)]
+		[Watch (9, 0), TV (16, 0), Mac (13, 0), iOS (16, 0)]
+		[Export ("withSuppressStoreMultiSeatInvitationSheet:")]
+		RCPurchaseParamsBuilder WithSuppressStoreMultiSeatInvitationSheet (bool suppressStoreMultiSeatInvitationSheet);
 
 		// -(RCPurchaseParams * _Nonnull)build __attribute__((warn_unused_result("")));
 		[Export ("build")]
@@ -1681,6 +1826,48 @@ namespace RevenueCat {
 		[Export ("showManageSubscriptionsWithCompletionHandler:")]
 		void ShowManageSubscriptionsWithCompletionHandler (Action<NSError> completionHandler);
 
+		// @required -(void)multiSeatDataSharingConsentEligibilityForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct completion:(void (^ _Nonnull)(RCMultiSeatDataSharingConsentEligibility * _Nullable, NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, Mac (27, 3), iOS (27, 3)]
+		[Abstract]
+		[Export ("multiSeatDataSharingConsentEligibilityForStoreProduct:completion:")]
+		void MultiSeatDataSharingConsentEligibilityForStoreProduct (RCStoreProduct storeProduct, Action<RCMultiSeatDataSharingConsentEligibility, NSError> completionHandler);
+
+		// @required -(void)multiSeatDataSharingConsentEligibilityForPackage:(RCPackage * _Nonnull)package completion:(void (^ _Nonnull)(RCMultiSeatDataSharingConsentEligibility * _Nullable, NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, Mac (27, 3), iOS (27, 3)]
+		[Abstract]
+		[Export ("multiSeatDataSharingConsentEligibilityForPackage:completion:")]
+		void MultiSeatDataSharingConsentEligibilityForPackage (RCPackage package, Action<RCMultiSeatDataSharingConsentEligibility, NSError> completionHandler);
+
+		// @required -(void)presentMultiSeatInvitationSheetForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Abstract]
+		[Export ("presentMultiSeatInvitationSheetForStoreProduct:fromViewController:completion:")]
+		void PresentMultiSeatInvitationSheetForStoreProduct (RCStoreProduct storeProduct, UIViewController viewController, Action<NSError> completionHandler);
+
+		// @required -(void)presentMultiSeatInvitationSheetForPackage:(RCPackage * _Nonnull)package fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Abstract]
+		[Export ("presentMultiSeatInvitationSheetForPackage:fromViewController:completion:")]
+		void PresentMultiSeatInvitationSheetForPackage (RCPackage package, UIViewController viewController, Action<NSError> completionHandler);
+
+		// @required -(void)presentMultiSeatDataSharingConsentSheetForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Abstract]
+		[Export ("presentMultiSeatDataSharingConsentSheetForStoreProduct:fromViewController:completion:")]
+		void PresentMultiSeatDataSharingConsentSheetForStoreProduct (RCStoreProduct storeProduct, UIViewController viewController, Action<NSError> completionHandler);
+
+		// @required -(void)presentMultiSeatDataSharingConsentSheetForPackage:(RCPackage * _Nonnull)package fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Abstract]
+		[Export ("presentMultiSeatDataSharingConsentSheetForPackage:fromViewController:completion:")]
+		void PresentMultiSeatDataSharingConsentSheetForPackage (RCPackage package, UIViewController viewController, Action<NSError> completionHandler);
+
 		// @required @property (readonly, nonatomic, strong) RCAttribution * _Nonnull attribution;
 		[Abstract]
 		[Export ("attribution", ArgumentSemantic.Strong)]
@@ -1930,19 +2117,19 @@ namespace RevenueCat {
 		NSLocale StoreFrontLocale { get; }
 	}
 
-	// @interface RevenueCat_Swift_3311 (RCPurchases)
+	// @interface RevenueCat_Swift_3534 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3311 {
+	interface RCPurchases_RevenueCat_Swift_3534 {
 		// -(void)overridePreferredUILocale:(NSString * _Nullable)locale;
 		[Export ("overridePreferredUILocale:")]
 		void OverridePreferredUILocale ([NullAllowed] string locale);
 	}
 
-	// @interface RevenueCat_Swift_3322 (RCPurchases)
+	// @interface RevenueCat_Swift_3545 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3322 {
+	interface RCPurchases_RevenueCat_Swift_3545 {
 		// -(void)trackCustomPaywallImpression:(RCCustomPaywallImpressionParams * _Nonnull)params __attribute__((availability(watchos, introduced=8.0))) __attribute__((availability(tvos, introduced=15.0))) __attribute__((availability(macos, introduced=12.0))) __attribute__((availability(ios, introduced=15.0)));
 		[Watch (8, 0), TV (15, 0), Mac (12, 0), iOS (15, 0)]
 		[Export ("trackCustomPaywallImpression:")]
@@ -1954,10 +2141,10 @@ namespace RevenueCat {
 		void TrackCustomPaywallImpression ();
 	}
 
-	// @interface RevenueCat_Swift_3341 (RCPurchases)
+	// @interface RevenueCat_Swift_3564 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3341 {
+	interface RCPurchases_RevenueCat_Swift_3564 {
 		// @property (nonatomic, strong, class) RCPlatformInfo * _Nullable platformInfo;
 		[Static]
 		[NullAllowed, Export ("platformInfo", ArgumentSemantic.Strong)]
@@ -1982,12 +2169,12 @@ namespace RevenueCat {
 		nuint Hash { get; }
 	}
 
-	// @interface RevenueCat_Swift_3357 (RCPurchases)
+	// @interface RevenueCat_Swift_3580 (RCPurchases)
 	[Introduced (PlatformName.VisionOS, 2, 0)]
 	[Watch (11, 0), TV (18, 0), Mac (15, 0), iOS (18, 0)]
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3357 {
+	interface RCPurchases_RevenueCat_Swift_3580 {
 		// -(void)eligibleWinBackOffersForProduct:(RCStoreProduct * _Nonnull)product completion:(void (^ _Nonnull)(NSArray<RCWinBackOffer *> * _Nullable, NSError * _Nullable))completion;
 		[Export ("eligibleWinBackOffersForProduct:completion:")]
 		void EligibleWinBackOffersForProduct (RCStoreProduct product, Action<NSArray<RCWinBackOffer>, NSError> completion);
@@ -1999,10 +2186,10 @@ namespace RevenueCat {
 		void EligibleWinBackOffersForPackage (RCPackage package, Action<NSArray<RCWinBackOffer>, NSError> completion);
 	}
 
-	// @interface RevenueCat_Swift_3378 (RCPurchases)
+	// @interface RevenueCat_Swift_3601 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3378 {
+	interface RCPurchases_RevenueCat_Swift_3601 {
 		// -(void)showStoreMessagesWithCompletion:(void (^ _Nonnull)(void))completion __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=16.0)));
 		[NoWatch, NoTV, NoMac, iOS (16, 0)]
 		[Export ("showStoreMessagesWithCompletion:")]
@@ -2014,10 +2201,10 @@ namespace RevenueCat {
 		void ShowStoreMessagesForTypes (NSSet types, Action completion);
 	}
 
-	// @interface RevenueCat_Swift_3391 (RCPurchases)
+	// @interface RevenueCat_Swift_3614 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3391 {
+	interface RCPurchases_RevenueCat_Swift_3614 {
 		// +(RCPurchases * _Nonnull)configureWithConfiguration:(RCConfiguration * _Nonnull)configuration;
 		[Static]
 		[Export ("configureWithConfiguration:")]
@@ -2044,10 +2231,10 @@ namespace RevenueCat {
 		RCPurchases ConfigureWithAPIKey (string apiKey, [NullAllowed] string appUserID, RCPurchasesAreCompletedBy purchasesAreCompletedBy, RCStoreKitVersion storeKitVersion);
 	}
 
-	// @interface RevenueCat_Swift_3487 (RCPurchases)
+	// @interface RevenueCat_Swift_3710 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3487 {
+	interface RCPurchases_RevenueCat_Swift_3710 {
 		// -(void)getVirtualCurrenciesWithCompletion:(void (^ _Nonnull)(RCVirtualCurrencies * _Nullable, NSError * _Nullable))completion;
 		[Export ("getVirtualCurrenciesWithCompletion:")]
 		void GetVirtualCurrenciesWithCompletion (Action<RCVirtualCurrencies, NSError> completion);
@@ -2065,10 +2252,51 @@ namespace RevenueCat {
 		void SpendVirtualCurrenciesWithAmounts (NSDictionary<NSString, NSNumber> amounts, [NullAllowed] string reference, Action<RCVirtualCurrencies, NSError> completion);
 	}
 
-	// @interface RevenueCat_Swift_3494 (RCPurchases)
+	// @interface RevenueCat_Swift_3717 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3494 {
+	interface RCPurchases_RevenueCat_Swift_3717 {
+		// -(void)multiSeatDataSharingConsentEligibilityForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct completion:(void (^ _Nonnull)(RCMultiSeatDataSharingConsentEligibility * _Nullable, NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, Mac (27, 3), iOS (27, 3)]
+		[Export ("multiSeatDataSharingConsentEligibilityForStoreProduct:completion:")]
+		void MultiSeatDataSharingConsentEligibilityForStoreProduct (RCStoreProduct storeProduct, Action<RCMultiSeatDataSharingConsentEligibility, NSError> completionHandler);
+
+		// -(void)multiSeatDataSharingConsentEligibilityForPackage:(RCPackage * _Nonnull)package completion:(void (^ _Nonnull)(RCMultiSeatDataSharingConsentEligibility * _Nullable, NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, Mac (27, 3), iOS (27, 3)]
+		[Export ("multiSeatDataSharingConsentEligibilityForPackage:completion:")]
+		void MultiSeatDataSharingConsentEligibilityForPackage (RCPackage package, Action<RCMultiSeatDataSharingConsentEligibility, NSError> completionHandler);
+
+		// -(void)presentMultiSeatInvitationSheetForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Export ("presentMultiSeatInvitationSheetForStoreProduct:fromViewController:completion:")]
+		void PresentMultiSeatInvitationSheetForStoreProduct (RCStoreProduct storeProduct, UIViewController viewController, Action<NSError> completionHandler);
+
+		// -(void)presentMultiSeatInvitationSheetForPackage:(RCPackage * _Nonnull)package fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Export ("presentMultiSeatInvitationSheetForPackage:fromViewController:completion:")]
+		void PresentMultiSeatInvitationSheetForPackage (RCPackage package, UIViewController viewController, Action<NSError> completionHandler);
+
+		// -(void)presentMultiSeatDataSharingConsentSheetForStoreProduct:(RCStoreProduct * _Nonnull)storeProduct fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Export ("presentMultiSeatDataSharingConsentSheetForStoreProduct:fromViewController:completion:")]
+		void PresentMultiSeatDataSharingConsentSheetForStoreProduct (RCStoreProduct storeProduct, UIViewController viewController, Action<NSError> completionHandler);
+
+		// -(void)presentMultiSeatDataSharingConsentSheetForPackage:(RCPackage * _Nonnull)package fromViewController:(UIViewController * _Nonnull)viewController completion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((availability(xros, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(macos, unavailable))) __attribute__((availability(ios, introduced=27.3)));
+		[Unavailable (PlatformName.VisionOS)]
+		[NoWatch, NoTV, NoMac, iOS (27, 3)]
+		[Export ("presentMultiSeatDataSharingConsentSheetForPackage:fromViewController:completion:")]
+		void PresentMultiSeatDataSharingConsentSheetForPackage (RCPackage package, UIViewController viewController, Action<NSError> completionHandler);
+	}
+
+	// @interface RevenueCat_Swift_3726 (RCPurchases)
+	[Category]
+	[BaseType (typeof (RCPurchases))]
+	interface RCPurchases_RevenueCat_Swift_3726 {
 		// @property (nonatomic, class) BOOL debugLogsEnabled __attribute__((deprecated("use Purchases.logLevel instead")));
 		[Static]
 		[Export ("debugLogsEnabled")]
@@ -2097,10 +2325,10 @@ namespace RevenueCat {
 		void AddAttributionData (NSDictionary<NSString, NSObject> data, RCAttributionNetwork network, [NullAllowed] string networkUserId);
 	}
 
-	// @interface RevenueCat_Swift_3522 (RCPurchases)
+	// @interface RevenueCat_Swift_3754 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3522 {
+	interface RCPurchases_RevenueCat_Swift_3754 {
 		// @property (readonly, nonatomic, strong) RCPurchasesAuthentication * _Nonnull authentication;
 		[Export ("authentication", ArgumentSemantic.Strong)]
 		RCPurchasesAuthentication Authentication { get; }
@@ -2139,10 +2367,10 @@ namespace RevenueCat {
 		void GetStorefrontWithCompletionHandler (Action<RCStorefront> completionHandler);
 	}
 
-	// @interface RevenueCat_Swift_3534 (RCPurchases)
+	// @interface RevenueCat_Swift_3766 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3534 {
+	interface RCPurchases_RevenueCat_Swift_3766 {
 		// +(RCWebPurchaseRedemption * _Nullable)parseAsWebPurchaseRedemption:(NSURL * _Nonnull)url __attribute__((warn_unused_result("")));
 		[Static]
 		[Export ("parseAsWebPurchaseRedemption:")]
@@ -2174,10 +2402,10 @@ namespace RevenueCat {
 		RCOfferings CachedOfferings { get; }
 	}
 
-	// @interface RevenueCat_Swift_3547 (RCPurchases)
+	// @interface RevenueCat_Swift_3779 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3547 {
+	interface RCPurchases_RevenueCat_Swift_3779 {
 		// -(void)collectDeviceIdentifiers __attribute__((availability(maccatalyst, deprecated=0.0.1))) __attribute__((availability(macos, deprecated=0.0.1))) __attribute__((availability(watchos, deprecated=0.0.1))) __attribute__((availability(tvos, deprecated=0.0.1))) __attribute__((availability(ios, deprecated=0.0.1)));
 		[Deprecated (PlatformName.MacCatalyst, 0, 0, 1, message: "'collectDeviceIdentifiers' has been renamed to 'attribution.collectDeviceIdentifiers()'")]
 		[Deprecated (PlatformName.MacOSX, 0, 0, 1, message: "'collectDeviceIdentifiers' has been renamed to 'attribution.collectDeviceIdentifiers()'")]
@@ -2386,10 +2614,10 @@ namespace RevenueCat {
 		void Params (RCPurchaseParams @params, Action<RCStoreTransaction, RCCustomerInfo, NSError, bool> completion);
 	}
 
-	// @interface RevenueCat_Swift_3575 (RCPurchases)
+	// @interface RevenueCat_Swift_3807 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3575 {
+	interface RCPurchases_RevenueCat_Swift_3807 {
 		// -(void)restoreTransactionsWithCompletionBlock:(void (^ _Nullable)(RCCustomerInfo * _Nullable, NSError * _Nullable))completion __attribute__((availability(macos, obsoleted=1))) __attribute__((availability(watchos, obsoleted=1))) __attribute__((availability(tvos, obsoleted=1))) __attribute__((availability(ios, obsoleted=1)));
 		[Obsoleted (PlatformName.MacOSX, 1, 0, message: "'restoreTransactions' has been renamed to 'restorePurchasesWithCompletion:'")]
 		[Obsoleted (PlatformName.WatchOS, 1, 0, message: "'restoreTransactions' has been renamed to 'restorePurchasesWithCompletion:'")]
@@ -2572,10 +2800,10 @@ namespace RevenueCat {
 		bool AutomaticAppleSearchAdsAttributionCollection { get; set; }
 	}
 
-	// @interface RevenueCat_Swift_3765 (RCPurchases)
+	// @interface RevenueCat_Swift_3997 (RCPurchases)
 	[Category]
 	[BaseType (typeof (RCPurchases))]
-	interface RCPurchases_RevenueCat_Swift_3765 {
+	interface RCPurchases_RevenueCat_Swift_3997 {
 		// -(void)getCustomerInfoWithCompletion:(void (^ _Nonnull)(RCCustomerInfo * _Nullable, NSError * _Nullable))completion;
 		[Export ("getCustomerInfoWithCompletion:")]
 		void GetCustomerInfoWithCompletion (Action<RCCustomerInfo, NSError> completion);
@@ -2782,10 +3010,10 @@ namespace RevenueCat {
 		RCPurchasesDiagnostics Default_ { [Bind ("default")] get; }
 	}
 
-	// @interface RevenueCat_Swift_3891 (RCPurchasesDiagnostics)
+	// @interface RevenueCat_Swift_4125 (RCPurchasesDiagnostics)
 	[Category]
 	[BaseType (typeof (RCPurchasesDiagnostics))]
-	interface RCPurchasesDiagnostics_RevenueCat_Swift_3891 {
+	interface RCPurchasesDiagnostics_RevenueCat_Swift_4125 {
 		// -(void)testSDKHealthWithCompletion:(void (^ _Nonnull)(NSError * _Nullable))completionHandler __attribute__((deprecated("
     Use the `PurchasesDiagnostics.shared.checkSDKHealth()` method instead.
     ")));
@@ -2818,10 +3046,10 @@ namespace RevenueCat {
 	interface PurchasesReceiptParser {
 	}
 
-	// @interface RevenueCat_Swift_3923 (PurchasesReceiptParser)
+	// @interface RevenueCat_Swift_4157 (PurchasesReceiptParser)
 	[Category]
 	[BaseType (typeof (PurchasesReceiptParser))]
-	interface PurchasesReceiptParser_RevenueCat_Swift_3923 {
+	interface PurchasesReceiptParser_RevenueCat_Swift_4157 {
 		// @property (readonly, getter = default, nonatomic, strong, class) PurchasesReceiptParser * _Nonnull default_;
 		[Static]
 		[Export ("default_", ArgumentSemantic.Strong)]
@@ -2940,18 +3168,30 @@ namespace RevenueCat {
 		[Watch (26, 4), TV (26, 4), Mac (26, 4), iOS (26, 4)]
 		[Export ("installmentsInfo", ArgumentSemantic.Strong)]
 		RCInstallmentsInfo InstallmentsInfo { get; }
+
+		// @property (readonly, nonatomic, strong) SWIFT_AVAILABILITY(visionos,introduced=27.3) RCMultiSeatTieredPricing * multiSeatTieredPricing __attribute__((availability(xros, introduced=27.3))) __attribute__((availability(watchos, introduced=27.3))) __attribute__((availability(tvos, introduced=27.3))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[Introduced (PlatformName.VisionOS, 27, 3)]
+		[Watch (27, 3), TV (27, 3), Mac (27, 3), iOS (27, 3)]
+		[Export ("multiSeatTieredPricing", ArgumentSemantic.Strong)]
+		RCMultiSeatTieredPricing MultiSeatTieredPricing { get; }
+
+		// @property (readonly, nonatomic) BOOL supportsMultiSeatPurchase __attribute__((availability(xros, introduced=27.3))) __attribute__((availability(watchos, introduced=27.3))) __attribute__((availability(tvos, introduced=27.3))) __attribute__((availability(macos, introduced=27.3))) __attribute__((availability(ios, introduced=27.3)));
+		[Introduced (PlatformName.VisionOS, 27, 3)]
+		[Watch (27, 3), TV (27, 3), Mac (27, 3), iOS (27, 3)]
+		[Export ("supportsMultiSeatPurchase")]
+		bool SupportsMultiSeatPurchase { get; }
 	}
 
-	// @interface RevenueCat_Swift_4059 (RCStoreProduct)
+	// @interface RevenueCat_Swift_4299 (RCStoreProduct)
 	[Category]
 	[BaseType (typeof (RCStoreProduct))]
-	interface RCStoreProduct_RevenueCat_Swift_4059 {
+	interface RCStoreProduct_RevenueCat_Swift_4299 {
 	}
 
-	// @interface RevenueCat_Swift_4094 (RCStoreProduct)
+	// @interface RevenueCat_Swift_4334 (RCStoreProduct)
 	[Category]
 	[BaseType (typeof (RCStoreProduct))]
-	interface RCStoreProduct_RevenueCat_Swift_4094 {
+	interface RCStoreProduct_RevenueCat_Swift_4334 {
 		// @property (readonly, nonatomic, strong) SWIFT_AVAILABILITY(macos,unavailable,message="'introductoryPrice' has been renamed to 'introductoryDiscount': Use StoreProductDiscount instead") SKProductDiscount * introductoryPrice __attribute__((availability(macos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(ios, unavailable)));
 		[Unavailable (PlatformName.MacOSX)]
 		[Unavailable (PlatformName.WatchOS)]
@@ -2969,10 +3209,10 @@ namespace RevenueCat {
 		NSLocale PriceLocale { get; }
 	}
 
-	// @interface RevenueCat_Swift_4101 (RCStoreProduct)
+	// @interface RevenueCat_Swift_4341 (RCStoreProduct)
 	[Category]
 	[BaseType (typeof (RCStoreProduct))]
-	interface RCStoreProduct_RevenueCat_Swift_4101 {
+	interface RCStoreProduct_RevenueCat_Swift_4341 {
 		// -(instancetype _Nonnull)initWithSk1Product:(SKProduct * _Nonnull)sk1Product;
 		[Export ("initWithSk1Product:")]
 		NativeHandle Constructor (SKProduct sk1Product);
@@ -2982,10 +3222,10 @@ namespace RevenueCat {
 		SKProduct Sk1Product { get; }
 	}
 
-	// @interface RevenueCat_Swift_4108 (RCStoreProduct)
+	// @interface RevenueCat_Swift_4347 (RCStoreProduct)
 	[Category]
 	[BaseType (typeof (RCStoreProduct))]
-	interface RCStoreProduct_RevenueCat_Swift_4108 {
+	interface RCStoreProduct_RevenueCat_Swift_4347 {
 		// @property (readonly, nonatomic, strong) NSDecimalNumber * _Nonnull price;
 		[Export ("price", ArgumentSemantic.Strong)]
 		NSDecimalNumber Price { get; }
@@ -3080,28 +3320,28 @@ namespace RevenueCat {
 		string Description { get; }
 	}
 
-	// @interface RevenueCat_Swift_4254 (RCStoreProductDiscount)
+	// @interface RevenueCat_Swift_4501 (RCStoreProductDiscount)
 	[Category]
 	[BaseType (typeof (RCStoreProductDiscount))]
-	interface RCStoreProductDiscount_RevenueCat_Swift_4254 {
+	interface RCStoreProductDiscount_RevenueCat_Swift_4501 {
 		// @property (readonly, nonatomic, strong) NSDecimalNumber * _Nonnull price;
 		[Export ("price", ArgumentSemantic.Strong)]
 		NSDecimalNumber Price { get; }
 	}
 
-	// @interface RevenueCat_Swift_4261 (RCStoreProductDiscount)
+	// @interface RevenueCat_Swift_4508 (RCStoreProductDiscount)
 	[Category]
 	[BaseType (typeof (RCStoreProductDiscount))]
-	interface RCStoreProductDiscount_RevenueCat_Swift_4261 {
+	interface RCStoreProductDiscount_RevenueCat_Swift_4508 {
 		// @property (readonly, nonatomic, strong) SKProductDiscount * _Nullable sk1Discount;
 		[NullAllowed, Export ("sk1Discount", ArgumentSemantic.Strong)]
 		SKProductDiscount Sk1Discount { get; }
 	}
 
-	// @interface RevenueCat_Swift_4266 (RCStoreProductDiscount)
+	// @interface RevenueCat_Swift_4513 (RCStoreProductDiscount)
 	[Category]
 	[BaseType (typeof (RCStoreProductDiscount))]
-	interface RCStoreProductDiscount_RevenueCat_Swift_4266 {
+	interface RCStoreProductDiscount_RevenueCat_Swift_4513 {
 		// @property (readonly, nonatomic, strong) SWIFT_AVAILABILITY(watchos,introduced=6.2) NSDecimalNumber * pricePerDay __attribute__((availability(watchos, introduced=6.2))) __attribute__((availability(tvos, introduced=11.2))) __attribute__((availability(macos, introduced=10.13.2))) __attribute__((availability(ios, introduced=11.2)));
 		[Watch (6, 2), TV (11, 2), Mac (10, 13, 2), iOS (11, 2)]
 		[Export ("pricePerDay", ArgumentSemantic.Strong)]
@@ -3168,10 +3408,10 @@ namespace RevenueCat {
 		string Description { get; }
 	}
 
-	// @interface RevenueCat_Swift_4308 (RCStoreTransaction)
+	// @interface RevenueCat_Swift_4563 (RCStoreTransaction)
 	[Category]
 	[BaseType (typeof (RCStoreTransaction))]
-	interface RCStoreTransaction_RevenueCat_Swift_4308 {
+	interface RCStoreTransaction_RevenueCat_Swift_4563 {
 		// @property (readonly, copy, nonatomic) SWIFT_AVAILABILITY(macos,obsoleted=1,message="'productId' has been renamed to 'productIdentifier'") NSString * productId __attribute__((availability(macos, obsoleted=1))) __attribute__((availability(watchos, obsoleted=1))) __attribute__((availability(tvos, obsoleted=1))) __attribute__((availability(ios, obsoleted=1)));
 		[Obsoleted (PlatformName.MacOSX, 1, 0, message: "'productId' has been renamed to 'productIdentifier'")]
 		[Obsoleted (PlatformName.WatchOS, 1, 0, message: "'productId' has been renamed to 'productIdentifier'")]
@@ -3189,10 +3429,10 @@ namespace RevenueCat {
 		string RevenueCatId { get; }
 	}
 
-	// @interface RevenueCat_Swift_4314 (RCStoreTransaction)
+	// @interface RevenueCat_Swift_4569 (RCStoreTransaction)
 	[Category]
 	[BaseType (typeof (RCStoreTransaction))]
-	interface RCStoreTransaction_RevenueCat_Swift_4314 {
+	interface RCStoreTransaction_RevenueCat_Swift_4569 {
 		// @property (readonly, nonatomic, strong) SKPaymentTransaction * _Nullable sk1Transaction;
 		[NullAllowed, Export ("sk1Transaction", ArgumentSemantic.Strong)]
 		SKPaymentTransaction Sk1Transaction { get; }
@@ -3228,20 +3468,20 @@ namespace RevenueCat {
 		string Description { get; }
 	}
 
-	// @interface RevenueCat_Swift_4340 (RCStorefront)
+	// @interface RevenueCat_Swift_4595 (RCStorefront)
 	[Category]
 	[BaseType (typeof (RCStorefront))]
-	interface RCStorefront_RevenueCat_Swift_4340 {
+	interface RCStorefront_RevenueCat_Swift_4595 {
 		// @property (readonly, nonatomic, strong) SWIFT_AVAILABILITY(maccatalyst,introduced=13.1) SKStorefront * sk1Storefront __attribute__((availability(maccatalyst, introduced=13.1))) __attribute__((availability(watchos, introduced=6.2))) __attribute__((availability(tvos, introduced=13.0))) __attribute__((availability(macos, introduced=10.15))) __attribute__((availability(ios, introduced=13.0)));
 		[Watch (6, 2), TV (13, 0), MacCatalyst (13, 1), Mac (10, 15), iOS (13, 0)]
 		[Export ("sk1Storefront", ArgumentSemantic.Strong)]
 		SKStorefront Sk1Storefront { get; }
 	}
 
-	// @interface RevenueCat_Swift_4345 (RCStorefront)
+	// @interface RevenueCat_Swift_4600 (RCStorefront)
 	[Category]
 	[BaseType (typeof (RCStorefront))]
-	interface RCStorefront_RevenueCat_Swift_4345 {
+	interface RCStorefront_RevenueCat_Swift_4600 {
 		// @property (readonly, nonatomic, strong, class) RCStorefront * _Nullable sk1CurrentStorefront __attribute__((availability(maccatalyst, introduced=13.1))) __attribute__((availability(watchos, introduced=6.2))) __attribute__((availability(tvos, introduced=13.0))) __attribute__((availability(macos, introduced=10.15))) __attribute__((availability(ios, introduced=13.0)));
 		[Watch (6, 2), TV (13, 0), MacCatalyst (13, 1), Mac (10, 15), iOS (13, 0)]
 		[Static]
@@ -3359,19 +3599,19 @@ namespace RevenueCat {
 		nuint Hash { get; }
 	}
 
-	// @interface RevenueCat_Swift_4458 (RCSubscriptionPeriod)
+	// @interface RevenueCat_Swift_4713 (RCSubscriptionPeriod)
 	[Category]
 	[BaseType (typeof (RCSubscriptionPeriod))]
-	interface RCSubscriptionPeriod_RevenueCat_Swift_4458 {
+	interface RCSubscriptionPeriod_RevenueCat_Swift_4713 {
 		// @property (readonly, copy, nonatomic) NSString * _Nonnull debugDescription;
 		[Export ("debugDescription")]
 		string DebugDescription { get; }
 	}
 
-	// @interface RevenueCat_Swift_4462 (RCSubscriptionPeriod)
+	// @interface RevenueCat_Swift_4717 (RCSubscriptionPeriod)
 	[Category]
 	[BaseType (typeof (RCSubscriptionPeriod))]
-	interface RCSubscriptionPeriod_RevenueCat_Swift_4462 {
+	interface RCSubscriptionPeriod_RevenueCat_Swift_4717 {
 		// @property (readonly, nonatomic) NSInteger numberOfUnits __attribute__((availability(macos, unavailable))) __attribute__((availability(watchos, unavailable))) __attribute__((availability(tvos, unavailable))) __attribute__((availability(ios, unavailable)));
 		[Unavailable (PlatformName.MacOSX)]
 		[Unavailable (PlatformName.WatchOS)]
@@ -3404,10 +3644,10 @@ namespace RevenueCat {
 		RCVirtualCurrency ObjectForKeyedSubscript (string key);
 	}
 
-	// @interface RevenueCat_Swift_4546 (RCVirtualCurrencies)
+	// @interface RevenueCat_Swift_4801 (RCVirtualCurrencies)
 	[Category]
 	[BaseType (typeof (RCVirtualCurrencies))]
-	interface RCVirtualCurrencies_RevenueCat_Swift_4546 {
+	interface RCVirtualCurrencies_RevenueCat_Swift_4801 {
 		// -(BOOL)isEqual:(id _Nullable)object __attribute__((warn_unused_result("")));
 		[Export ("isEqual:")]
 		bool IsEqual ([NullAllowed] NSObject @object);
@@ -3434,10 +3674,10 @@ namespace RevenueCat {
 		string ServerDescription { get; }
 	}
 
-	// @interface RevenueCat_Swift_4574 (RCVirtualCurrency)
+	// @interface RevenueCat_Swift_4829 (RCVirtualCurrency)
 	[Category]
 	[BaseType (typeof (RCVirtualCurrency))]
-	interface RCVirtualCurrency_RevenueCat_Swift_4574 {
+	interface RCVirtualCurrency_RevenueCat_Swift_4829 {
 		// -(BOOL)isEqual:(id _Nullable)object __attribute__((warn_unused_result("")));
 		[Export ("isEqual:")]
 		bool IsEqual ([NullAllowed] NSObject @object);

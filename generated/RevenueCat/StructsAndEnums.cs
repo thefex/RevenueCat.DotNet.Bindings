@@ -71,7 +71,8 @@ namespace RevenueCat {
 		InvalidWebPurchaseToken = 39,
 		PurchaseBelongsToOtherUser = 40,
 		ExpiredWebPurchaseToken = 41,
-		TestStoreSimulatedPurchaseError = 42
+		TestStoreSimulatedPurchaseError = 42,
+		ItemNotPurchasedError = 43
 	}
 
 	[Native]
@@ -146,7 +147,9 @@ namespace RevenueCat {
 		External = 8,
 		Paddle = 9,
 		TestStore = 10,
-		Galaxy = 11
+		Galaxy = 11,
+		Roku = 12,
+		PayPal = 13
 	}
 
 	[Native]

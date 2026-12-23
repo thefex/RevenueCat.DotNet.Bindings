@@ -125,6 +125,12 @@ namespace RevenueCatUI {
 		[Export ("initWithOffering:displayCloseButton:shouldBlockTouchEvents:purchaseHandler:dismissRequestedHandler:")]
 		NativeHandle Constructor ([NullAllowed] RCOffering offering, bool displayCloseButton, bool shouldBlockTouchEvents, [NullAllowed] NSObject purchaseHandler, [NullAllowed] Action<RCPaywallViewController> dismissRequestedHandler);
 
+		// Exposed as a constructor in RCPaywallViewControllerConstructors.cs (would be ambiguous with the purchaseHandler one).
+		// -(instancetype _Nonnull)initWithOffering:(RCOffering * _Nullable)offering displayCloseButton:(BOOL)displayCloseButton shouldBlockTouchEvents:(BOOL)shouldBlockTouchEvents purchaseHandlerWithContext:(id<RCPaywallPurchaseHandlerWithContext> _Nonnull)purchaseHandlerWithContext dismissRequestedHandler:(void (^ _Nullable)(RCPaywallViewController * _Nonnull))dismissRequestedHandler;
+		[Internal]
+		[Export ("initWithOffering:displayCloseButton:shouldBlockTouchEvents:purchaseHandlerWithContext:dismissRequestedHandler:")]
+		NativeHandle InitWithPurchaseHandlerWithContext ([NullAllowed] RCOffering offering, bool displayCloseButton, bool shouldBlockTouchEvents, RCPaywallPurchaseHandlerWithContext purchaseHandlerWithContext, [NullAllowed] Action<RCPaywallViewController> dismissRequestedHandler);
+
 		// -(void)viewDidLoad;
 		[Export ("viewDidLoad")]
 		void ViewDidLoad ();
@@ -196,6 +202,12 @@ namespace RevenueCatUI {
 		[DesignatedInitializer]
 		NativeHandle Constructor ([NullAllowed] RCOffering offering, [NullAllowed] NSObject purchaseHandler, [NullAllowed] Action<RCPaywallViewController> dismissRequestedHandler);
 
+		// Exposed as a constructor in RCPaywallViewControllerConstructors.cs (would be ambiguous with the purchaseHandler one).
+		// -(instancetype _Nonnull)initWithOffering:(RCOffering * _Nullable)offering purchaseHandlerWithContext:(id<RCPaywallPurchaseHandlerWithContext> _Nonnull)purchaseHandlerWithContext dismissRequestedHandler:(void (^ _Nullable)(RCPaywallViewController * _Nonnull))dismissRequestedHandler __attribute__((objc_designated_initializer));
+		[Internal]
+		[Export ("initWithOffering:purchaseHandlerWithContext:dismissRequestedHandler:")]
+		NativeHandle InitWithPurchaseHandlerWithContext ([NullAllowed] RCOffering offering, RCPaywallPurchaseHandlerWithContext purchaseHandlerWithContext, [NullAllowed] Action<RCPaywallViewController> dismissRequestedHandler);
+
 		// -(instancetype _Nonnull)initWithOffering:(RCOffering * _Nullable)offering dismissRequestedHandler:(void (^ _Nullable)(RCPaywallViewController * _Nonnull))dismissRequestedHandler __attribute__((objc_designated_initializer));
 		[Export ("initWithOffering:dismissRequestedHandler:")]
 		[DesignatedInitializer]
@@ -246,6 +258,57 @@ namespace RevenueCatUI {
 		[Abstract]
 		[Export ("performRestoreWithCompletion:")]
 		void PerformRestoreWithCompletion (Action<bool, NSError> completion);
+	}
+
+	// @interface RCPaywallPurchaseContext : NSObject
+	[TV (15, 0), Mac (12, 0), iOS (15, 0)]
+	[BaseType (typeof (NSObject))]
+	[DisableDefaultCtor]
+	interface RCPaywallPurchaseContext {
+		// @property (readonly, nonatomic, strong) RCPackage * _Nonnull package;
+		[Export ("package", ArgumentSemantic.Strong)]
+		RCPackage Package { get; }
+
+		// @property (readonly, nonatomic, strong) RCPromotionalOffer * _Nullable promotionalOffer;
+		[NullAllowed, Export ("promotionalOffer", ArgumentSemantic.Strong)]
+		RCPromotionalOffer PromotionalOffer { get; }
+	}
+
+	// @protocol RCPaywallPurchaseHandlerWithContext
+	[TV (15, 0), Mac (12, 0), iOS (15, 0)]
+	[Protocol, Model]
+	[BaseType (typeof (NSObject))]
+	interface RCPaywallPurchaseHandlerWithContext {
+		// @required -(void)performPurchaseWith:(RCPaywallPurchaseContext * _Nonnull)context completion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+		[Abstract]
+		[Export ("performPurchaseWith:completion:")]
+		void PerformPurchaseWith (RCPaywallPurchaseContext context, Action<bool, NSError> completion);
+
+		// @required -(void)performRestoreWithCompletion:(void (^ _Nonnull)(BOOL, NSError * _Nullable))completion;
+		[Abstract]
+		[Export ("performRestoreWithCompletion:")]
+		void PerformRestoreWithCompletion (Action<bool, NSError> completion);
+	}
+
+	// @interface RCFlowEvent : NSObject
+	[BaseType (typeof (NSObject))]
+	[DisableDefaultCtor]
+	interface RCFlowEvent {
+		// @property (readonly, copy, nonatomic) NSDictionary<NSString *,id> * _Nonnull rawProperties;
+		[Export ("rawProperties", ArgumentSemantic.Copy)]
+		NSDictionary<NSString, NSObject> RawProperties { get; }
+
+		// -(BOOL)isEqual:(id _Nullable)object __attribute__((warn_unused_result("")));
+		[Export ("isEqual:")]
+		bool IsEqual ([NullAllowed] NSObject @object);
+
+		// @property (readonly, nonatomic) NSUInteger hash;
+		[Export ("hash")]
+		nuint Hash { get; }
+
+		// @property (readonly, copy, nonatomic) NSString * _Nonnull description;
+		[Export ("description")]
+		string Description { get; }
 	}
 
 	// @interface RCPaywallInteractionEvent : NSObject
@@ -341,6 +404,10 @@ namespace RevenueCatUI {
 		// @optional -(void)paywallViewController:(RCPaywallViewController * _Nonnull)controller didTrackInteraction:(RCPaywallInteractionEvent * _Nonnull)event;
 		[Export ("paywallViewController:didTrackInteraction:")]
 		void PaywallViewController (RCPaywallViewController controller, RCPaywallInteractionEvent @event);
+
+		// @optional -(void)paywallViewController:(RCPaywallViewController * _Nonnull)controller didTrackFlowEvent:(RCFlowEvent * _Nonnull)event;
+		[Export ("paywallViewController:didTrackFlowEvent:")]
+		void PaywallViewController (RCPaywallViewController controller, RCFlowEvent @event);
 	}
 
 	// @interface RevenueCatUI_Swift_705 (RCPurchases) — web checkout paywall presentation (5.84.0)
